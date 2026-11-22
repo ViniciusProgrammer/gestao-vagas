@@ -1,3 +1,4 @@
+
 package br.ufrn.imd.gestao_vagas.modules.candidate.usecases;
 
 import br.ufrn.imd.gestao_vagas.modules.candidate.CandidateRepository;
@@ -20,7 +21,7 @@ import java.util.Arrays;
 public class AuthCandidateUseCase {
 
     @Value("${security.token.secret.candidate}")
-    private String secreteKey;
+    private String secretKey;
 
     @Autowired
     private CandidateRepository candidateRepository;
@@ -28,32 +29,41 @@ public class AuthCandidateUseCase {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    public AuthCandidateResponseDTO excute(AuthCandicateRequestDTO authCandicateRequestDTO) throws AuthenticationException {
-        var candidate = candidateRepository.findByUsername(authCandicateRequestDTO.username()).orElseThrow(() -> {
-            throw new UsernameNotFoundException("Username/password incorrect");
-        });
+    public AuthCandidateResponseDTO excute(
+            AuthCandicateRequestDTO authCandicateRequestDTO
+    ) throws AuthenticationException {
 
-        var passwordMatches = this.passwordEncoder.matches(authCandicateRequestDTO.password(), candidate.getPassword());
+        var candidate = candidateRepository
+                .findByUsername(authCandicateRequestDTO.username())
+                .orElseThrow(() ->
+                        new UsernameNotFoundException(
+                                "Username/password incorrect"
+                        )
+                );
 
-        if(!passwordMatches) {
+        var passwordMatches = passwordEncoder.matches(
+                authCandicateRequestDTO.password(),
+                candidate.getPassword()
+        );
+
+        if (!passwordMatches) {
             throw new AuthenticationException();
         }
 
-        Algorithm algorithm = Algorithm.HMAC256(secreteKey);
+        Algorithm algorithm = Algorithm.HMAC256(secretKey);
+
         var expiresIn = Instant.now().plus(Duration.ofMinutes(10));
 
         var token = JWT.create()
                 .withIssuer("javagas")
                 .withSubject(candidate.getId().toString())
-                .withClaim("roles", Arrays.asList("candidate"))
+                .withClaim("roles", Arrays.asList("CANDIDATE"))
                 .withExpiresAt(expiresIn)
                 .sign(algorithm);
 
-        var authCandidateResponseDTO = AuthCandidateResponseDTO.builder()
+        return AuthCandidateResponseDTO.builder()
                 .acess_token(token)
                 .expires_in(expiresIn.toEpochMilli())
                 .build();
-
-        return authCandidateResponseDTO;
     }
 }

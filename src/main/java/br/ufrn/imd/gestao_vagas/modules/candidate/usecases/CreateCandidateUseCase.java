@@ -17,6 +17,9 @@ public class CreateCandidateUseCase {
     private PasswordEncoder passwordEncoder;
 
     public CandidateEntity execute(CandidateEntity candidateEntity) {
+
+        System.out.println("Antes de salvar: " + candidateEntity.getId());
+
         this.candidateRepository
                 .findByUsernameOrEmail(candidateEntity.getUsername(), candidateEntity.getEmail())
                 .ifPresent((user) -> {
@@ -26,6 +29,10 @@ public class CreateCandidateUseCase {
         var password = passwordEncoder.encode(candidateEntity.getPassword());
         candidateEntity.setPassword(password);
 
-        return candidateRepository.save(candidateEntity);
+        var savedCandidate = candidateRepository.save(candidateEntity);
+
+        System.out.println("Depois de salvar: " + savedCandidate.getId());
+
+        return savedCandidate;
     }
 }

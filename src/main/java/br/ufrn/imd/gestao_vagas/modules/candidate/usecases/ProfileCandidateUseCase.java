@@ -1,3 +1,4 @@
+
 package br.ufrn.imd.gestao_vagas.modules.candidate.usecases;
 
 import br.ufrn.imd.gestao_vagas.modules.candidate.CandidateRepository;
@@ -10,12 +11,21 @@ import java.util.UUID;
 @Service
 public class ProfileCandidateUseCase {
 
-    private CandidateRepository candidateRepository;
+    private final CandidateRepository candidateRepository;
+
+    public ProfileCandidateUseCase(
+            CandidateRepository candidateRepository
+    ) {
+        this.candidateRepository = candidateRepository;
+    }
 
     public ProfileCandidateResponseDTO execute(UUID idCandidate) {
-        var candidate = this.candidateRepository.findById(idCandidate).orElseThrow(() -> {
-            throw new UsernameNotFoundException("User not found");
-        });
+
+        var candidate = this.candidateRepository
+                .findById(idCandidate)
+                .orElseThrow(() ->
+                        new UsernameNotFoundException("User not found")
+                );
 
         var candidateDTO = ProfileCandidateResponseDTO.builder()
                 .description(candidate.getDescription())

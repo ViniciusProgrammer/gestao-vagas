@@ -1,6 +1,7 @@
 package br.ufrn.imd.gestao_vagas.modules.company.usecases;
 
 import br.ufrn.imd.gestao_vagas.modules.company.dto.AuthCompanyDTO;
+import br.ufrn.imd.gestao_vagas.modules.company.dto.AuthCompanyResponseDTO;
 import br.ufrn.imd.gestao_vagas.modules.company.repositories.CompanyRepository;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import javax.naming.AuthenticationException;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
 
 @Service
 public class AuthCompanyUseCase {
@@ -26,7 +28,7 @@ public class AuthCompanyUseCase {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    public String execute(AuthCompanyDTO authCompanyDTO) throws AuthenticationException {
+    public AuthCompanyResponseDTO execute(AuthCompanyDTO authCompanyDTO) throws AuthenticationException {
         var company = this.companyRepository.findByUsername(authCompanyDTO.getUsername()).orElseThrow(
                 () -> {
                     throw new UsernameNotFoundException("Username/Password incorrect");
@@ -44,10 +46,20 @@ public class AuthCompanyUseCase {
         // se for igual -> gerar tokern
         Algorithm algorithm = Algorithm.HMAC256(secreteKey);
 
-        var token = JWT.create().withIssuer("javagas")
-                .withExpiresAt(Instant.now().plus(Duration.ofHours(2))).
-                withSubject(company.getId().toString()).sign(algorithm);
+        var expiresIn = Instant.now().plus(Duration.ofHours(2));
 
-        return token;
+        var token = JWT.create().withIssuer("javagas")
+                .withSubject(company.getId().toString())
+                .withExpiresAt(expiresIn)
+                .withClaim("roles", Arrays.asList("COMPANY"))
+                .sign(algorithm);
+
+        var authCompanyResponseDTO = AuthCompanyResponseDTO.builder()
+                .acess_token(token)
+                .expires_in(expiresIn
+                .toEpochMilli())
+                .build();
+
+        return authCompanyResponseDTO;
     }
 }

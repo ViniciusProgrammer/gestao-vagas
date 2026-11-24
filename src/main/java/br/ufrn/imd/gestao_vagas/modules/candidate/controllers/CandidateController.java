@@ -6,6 +6,13 @@ import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.CreateCandidateUseCas
 import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.ListAllByJobsFilterUseCase;
 import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.ProfileCandidateUseCase;
 import br.ufrn.imd.gestao_vagas.modules.company.entities.JobEntity;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,6 +73,15 @@ public class CandidateController {
 
     @GetMapping("/job")
     @PreAuthorize("hasRole('CANDIDATE')")
+    @Tag(name = "Candidato", description = "Informações do candidato")
+    @Operation(summary = "Lista de vagas disponível para candidato", description = "Essa função é responsável por listar todas as vagas disponiveis baseadas no filtro")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", content = {
+                    @Content(
+                            array = @ArraySchema(schema = @Schema(implementation = JobEntity.class))
+                    )
+            })
+    })
     public List<JobEntity> findJobByFilter(@RequestParam String filter) {
         return this.listAllByJobsFilterUseCase.execute(filter);
     }

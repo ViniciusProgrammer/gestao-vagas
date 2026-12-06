@@ -12,7 +12,8 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-@Entity(name = "job")
+@Entity
+@Table(name = "job")
 @Data
 @Builder
 @AllArgsConstructor
@@ -23,9 +24,11 @@ public class JobEntity {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @NotBlank(message = "Este campo é obrigatório")
     @Schema(example = "Vaga para Design")
     private String description;
 
+    @NotBlank(message = "Este campo é obrigatório")
     @Schema(example = "GYMPass, plano de saúde")
     private String benefits;
 
@@ -36,8 +39,12 @@ public class JobEntity {
     @Column(name = "company_id", nullable = false)
     private UUID companyId;
 
-    @ManyToOne()
-    @JoinColumn(name = "company_id",  insertable = false, updatable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "company_id",
+            insertable = false,
+            updatable = false
+    )
     private CompanyEntity companyEntity;
 
     @CreationTimestamp

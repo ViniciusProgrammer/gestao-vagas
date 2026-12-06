@@ -13,7 +13,7 @@ public class TestUtils {
     public static String objectToJSON(Object object) {
         try {
             final ObjectMapper objectMapper = new ObjectMapper();
-            return objectMapper.writeValueAsString(objectMapper);
+            return objectMapper.writeValueAsString(object);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -24,7 +24,8 @@ public class TestUtils {
 
         var expiresIn = Instant.now().plus(Duration.ofHours(2));
 
-        var token = JWT.create().withIssuer("javagas")
+        var token = JWT.create()
+                .withIssuer("javagas")
                 .withSubject(idCompany.toString())
                 .withExpiresAt(expiresIn)
                 .withClaim("roles", Arrays.asList("COMPANY"))

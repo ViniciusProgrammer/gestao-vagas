@@ -1,9 +1,9 @@
 
 package br.ufrn.imd.gestao_vagas.modules.candidate.usecases;
 
+import br.ufrn.imd.gestao_vagas.exceptions.UserNotFoundException;
 import br.ufrn.imd.gestao_vagas.modules.candidate.CandidateRepository;
 import br.ufrn.imd.gestao_vagas.modules.candidate.dto.ProfileCandidateResponseDTO;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -23,9 +23,9 @@ public class ProfileCandidateUseCase {
 
         var candidate = this.candidateRepository
                 .findById(idCandidate)
-                .orElseThrow(() ->
-                        new UsernameNotFoundException("User not found")
-                );
+                .orElseThrow(() -> {
+                    throw new UserNotFoundException();
+                });
 
         var candidateDTO = ProfileCandidateResponseDTO.builder()
                 .description(candidate.getDescription())

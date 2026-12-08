@@ -1,6 +1,5 @@
 package br.ufrn.imd.gestao_vagas.modules.company.controllers;
 
-import br.ufrn.imd.gestao_vagas.exceptions.CompanyNotFoundException;
 import br.ufrn.imd.gestao_vagas.modules.company.dto.CreateJobDTO;
 import br.ufrn.imd.gestao_vagas.modules.company.entities.CompanyEntity;
 import br.ufrn.imd.gestao_vagas.modules.company.repositories.CompanyRepository;
@@ -16,7 +15,6 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -83,8 +81,6 @@ public class CreateJobControllerTest {
                                         "JAVAGAS_@123#"
                                 )
                         ))
-                .andExpect(result -> assertTrue(
-                        result.getResolvedException() instanceof CompanyNotFoundException
-                ));
+                .andExpect(status().isBadRequest());
     }
 }

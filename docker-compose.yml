@@ -1,12 +1,30 @@
-version: '3.8'
-
 services:
-  postgres:
-    container_name: gestao_vagas_postgres
-    image: postgres
+  grafana:
+    image: grafana/grafana:latest
+    container_name: gestao_vagas_grafana
     ports:
-      - 5433:5432
-    environment:
-      - POSTGRES_USER=admin
-      - POSTGRES_PASSWORD=admin
-      - POSTGRES_DB=gestao_vagas
+      - "3000:3000"
+    networks:
+      - monitoring
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: gestao_vagas_prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - monitoring
+
+  postgres:
+    image: postgres
+    container_name: gestao_vagas_postgres
+    ports:
+      - "5433:5432"
+    networks:
+      - monitoring
+
+networks:
+  monitoring:
+    driver: bridge

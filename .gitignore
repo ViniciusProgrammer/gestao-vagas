@@ -1,62 +1,105 @@
-# =========================================================================
-# COMPILAÇÃO E ARTEFATOS (Maven)
-# =========================================================================
-target/
-pom.xml.tag
-pom.xml.releaseBackup
-pom.xml.nextReleaseBackup
-pom.xml.releaseProperties
-dependency-reduced-pom.xml
-buildNumber.properties
-.mvn/timing.properties
-# Permite o wrapper do Maven que já está no seu repositório (.mvn/wrapper)
-!.mvn/wrapper/maven-wrapper.jar
-
-# =========================================================================
-# CONFIGURAÇÕES DE IDEs
-# =========================================================================
-# IntelliJ IDEA
-.idea/
-*.iml
-*.iws
-out/
-
-# Eclipse
-.metadata/
-.classpath
-.project
-.settings/
-*.launch
-*.factorypath
-
-# NetBeans
-nbproject/private/
-build/
-nbbuild/
-dist/
-nbdist/
-
-# Visual Studio Code
-.vscode/
-
-# =========================================================================
-# DOCKER e CONTAINERIZAÇÃO
-# =========================================================================
-# Ignora dados persistidos por volumes locais se você mapear uma pasta
-.docker/
-# Se você gerar arquivos de ambiente com senhas locais (ex: .env)
+# ==========================================
+# SEGURANÇA - VARIÁVEIS E CREDENCIAIS
+# ==========================================
 .env
-.env.local
+.env.*
+!.env.example
+*.env
 
-# =========================================================================
-# SISTEMA OPERACIONAL, LOGS E CACHE
-# =========================================================================
-# Logs da aplicação
+# Arquivos de configuração com segredos
+application-local.properties
+application-secret.properties
+application-prod-secret.properties
+application-local.yml
+application-secret.yml
+application-prod-secret.yml
+
+# Credenciais e tokens
+credentials.json
+secrets.json
+secrets.yml
+secrets.yaml
+*.secret
+*.credentials
+
+# Chaves privadas e certificados
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519
+
+# ==========================================
+# JAVA / MAVEN / SPRING BOOT
+# ==========================================
+target/
+*.class
+*.jar
+*.war
+*.ear
 *.log
-logs/
 
-# Arquivos do Sistema Operacional
-/HS_err_pid*
-/reply_pid*
+# ==========================================
+# IDEs
+# ==========================================
+.idea/
+.vscode/
+*.iml
+*.suo
+*.user
+.settings/
+.project
+.classpath
+.metadata/
+
+# ==========================================
+# SISTEMA OPERACIONAL
+# ==========================================
 .DS_Store
 Thumbs.db
+Desktop.ini
+
+# ==========================================
+# DOCKER / AMBIENTE LOCAL
+# ==========================================
+docker-compose.override.yml
+.docker/
+*.pid
+
+# ==========================================
+# SONARQUBE / SONAR SCANNER
+# ==========================================
+.scannerwork/
+.sonar/cache/
+.sonar/token
+sonar-token.txt
+sonar-project.properties.local
+
+# ==========================================
+# TESTES / COBERTURA
+# ==========================================
+coverage/
+jacoco/
+*.exec
+
+# ==========================================
+# BACKUPS E ARQUIVOS TEMPORÁRIOS
+# ==========================================
+*.bak
+*.backup
+*.tmp
+*.temp
+*.old
+*.swp
+*.swo
+*~
+
+# ==========================================
+# BANCO DE DADOS LOCAL
+# ==========================================
+*.db
+*.sqlite
+*.sqlite3

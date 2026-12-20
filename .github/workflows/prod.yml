@@ -25,10 +25,35 @@ jobs:
         run: mvn clean install
 
       - name: Login Docker
-        run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+        run: |
+          echo "${{ secrets.DOCKER_PASSWORD }}" | docker login \
+            -u "${{ secrets.DOCKER_USERNAME }}" \
+            --password-stdin
 
       - name: Build Docker image
         run: docker build -t viniciusprogrammer/gestao_vagas:latest .
 
       - name: Publish image
         run: docker push viniciusprogrammer/gestao_vagas:latest
+
+  deploy:
+    needs: build
+    runs-on: self-hosted
+
+    steps:
+      - name: Pull image docker hub
+        run: docker pull viniciusprogrammer/gestao_vagas:latest
+
+      - name: Remove container
+        run: docker rm -f gestao_vagas || true
+
+      - name: Run docker container
+        run: |
+          docker run -d \
+            -p 8080:8080 \
+            -e DATABASE_URL="${{ secrets.DATABASE_URL }}" \
+            -e DATABASE_PASSWORD="${{ secrets.DATABASE_PASSWORD }}" \
+            -e DATABASE_USERNAME="${{ secrets.DATABASE_USERNAME }}" \
+            --restart unless-stopped \
+            --name gestao_vagas \
+            viniciusprogrammer/gestao_vagas:latest

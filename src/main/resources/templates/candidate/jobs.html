@@ -15,6 +15,7 @@
                     <div class="space-x-4">
                         <a href="/candidate/profile">Profile</a>
                         <a href="/candidate/jobs"  class="bg-gray-900 rounded-md px-3 py-2">Vagas</a>
+                        <a href="/candidate/logout">Sair</a>
 
                     </div>
 
@@ -22,8 +23,8 @@
             </div>
         </nav>
         <div class="container mx-auto mt-24 text-center">
-            <form>
-                <input type="text" name="filter"
+            <form method="get" th:action="@{/candidate/jobs}">
+                <input type="text" name="filter" th:value="${param.filter}"
                 class="bg-gray-50 text-gray-500 rounded w-96 p-3 focus:outline-none"
                 placeholder="Busca de vaga" />
 
@@ -31,17 +32,16 @@
             </form>
 
             <div class="max-w-md mx-auto mt-10">
-                <form th:action="@{/candidate/jobs/apply}" method="post">
-                    <div th:each="job: ${jobs}" class="text-white bg-gray-800 rounded-lg p-4 mb-4 shadow-md text-justify">
+                <div th:each="job: ${jobs}" class="text-white bg-gray-800 rounded-lg p-4 mb-4 shadow-md text-justify">
+                    <form th:action="@{/candidate/jobs/apply}" method="post">
                         <input type="hidden" name="jobId" th:value="${job.id}">
                         <h3 th:text="${job.description}" class="font-bold"></h3>
                         <span th:text="${job.level}" class="block"></span>
                         <span class="mt-4 block font-bold">Benefícios</span>
                         <span th:text="${job.benefits}" class="block"></span>
                         <button class="bg-gray-500 hover:bg-gray-400 text-white font-bold py-2 px-4 rounded mt-4">Aplicar</button>
-
-                    </div>
-                </form>
+                    </form>
+                </div>
 
             </div>
 

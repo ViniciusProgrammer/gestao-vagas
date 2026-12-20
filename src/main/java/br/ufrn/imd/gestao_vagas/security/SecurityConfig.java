@@ -37,6 +37,14 @@ public class SecurityConfig {
                             "/company/",
                             "/company/auth",
                             "/candidate/auth"
+                    ).permitAll().requestMatchers(
+                            // paginas web: a autenticacao e feita pela sessao nos controllers
+                            "/",
+                            "/candidate/login", "/candidate/create", "/candidate/signIn",
+                            "/candidate/profile", "/candidate/jobs", "/candidate/jobs/apply",
+                            "/candidate/logout",
+                            "/company/login", "/company/create", "/company/signIn",
+                            "/company/jobs", "/company/jobs/list", "/company/logout"
                     ).permitAll().requestMatchers(PERMIT_ALL_LIST).permitAll();
 
                     auth.anyRequest().authenticated();

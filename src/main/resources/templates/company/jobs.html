@@ -50,6 +50,7 @@
                        class="w-full bg-gray-100 text-gray-800 text-lg rounded p-2 focus:outline-none focus:ring-green-600 focus:ring-2"
                 >
             </div>
+            <p class="text-red-600" th:if="${error_message}" th:text="${error_message}"></p>
             <div>
                 <button class="bg-green-900 w-full py-3 rounded text-white text-lg hover:bg-green-700">Cadastrar</button>
             </div>

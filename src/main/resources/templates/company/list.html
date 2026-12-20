@@ -1,49 +1,537 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
 
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <script src="https://cdn.tailwindcss.com"></script>
-    <title>Listagem de Vagas</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <title>Gerenciar vagas | Gestão de Vagas</title>
+
+    <style>
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass {
+            background: rgba(17, 24, 39, 0.88);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .background-glow {
+            background: radial-gradient(
+                    circle,
+                    rgba(16,185,129,.13),
+                    transparent 65%
+            );
+        }
+
+        .table-container {
+            background: linear-gradient(
+                    145deg,
+                    rgba(31,41,55,.95),
+                    rgba(17,24,39,.95)
+            );
+            border: 1px solid rgba(255,255,255,.07);
+        }
+
+        .table-row {
+            transition: all .2s ease;
+        }
+
+        .table-row:hover {
+            background: rgba(16,185,129,.05);
+        }
+
+        .action-button {
+            background: linear-gradient(135deg, #059669, #10b981);
+            transition: all .25s ease;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16,185,129,.2);
+        }
+
+    </style>
+
 </head>
 
-<body class="bg-white h-screen flex flex-col">
-<nav class="bg-zinc-900 p-4 flex justify-between items-center">
-    <div>
-        <a href="/company/jobs" class="text-white text-lg font-semibold">Cadastro</a>
+
+<body class="min-h-screen bg-[#080d18] text-white relative overflow-x-hidden">
+
+
+<!-- EFEITOS DE FUNDO -->
+
+<div class="background-glow fixed w-[600px] h-[600px] -top-60 -left-40 pointer-events-none"></div>
+
+<div class="background-glow fixed w-[500px] h-[500px] top-96 -right-60 pointer-events-none"></div>
+
+
+
+<!-- NAVBAR -->
+
+<nav class="glass sticky top-0 z-50 border-b border-white/5">
+
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+
+        <div class="h-20 flex items-center justify-between">
+
+
+            <!-- LOGO -->
+
+            <a href="/company/jobs" class="flex items-center gap-3">
+
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl">
+
+                    ✦
+
+                </div>
+
+                <span class="font-bold text-lg tracking-tight">
+
+                        Gestão de <span class="text-emerald-400">Vagas.</span>
+
+                    </span>
+
+            </a>
+
+
+
+            <!-- NAVEGAÇÃO -->
+
+            <div class="flex items-center gap-2 sm:gap-5 text-sm font-medium">
+
+                <a href="/company/jobs"
+                   class="text-gray-400 hover:text-white transition px-3 py-2">
+
+                    Cadastro
+
+                </a>
+
+
+                <a href="/company/jobs/list"
+                   class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg px-3 sm:px-4 py-2">
+
+                    Listagem
+
+                </a>
+
+
+                <a href="/company/logout"
+                   class="text-gray-400 hover:text-red-400 transition px-3 py-2">
+
+                    Sair
+
+                </a>
+
+            </div>
+
+        </div>
+
     </div>
-    <div>
-        <a href="/company/jobs/list" class="text-white text-lg font-semibold">Listagem</a>
-    </div>
-    <div>
-        <a href="/company/logout" class="text-white text-lg font-semibold">Logout</a>
-    </div>
+
 </nav>
 
-<p class="text-center text-3xl pt-5">Listagem de Vagas</p>
-<div class="flex-grow flex pt-10 justify-center">
-    <div class="pb-3 w-9/12 max-w-full">
-        <table class="w-full">
-            <thead>
-            <tr class="bg-gray-200">
-                <th class="text-left py-2 px-4">ID</th>
-                <th class="text-left py-2 px-4">Descrição</th>
-                <th class="text-left py-2 px-4">Benefícios</th>
-                <th class="text-left py-2 px-4">Nível</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="job: ${jobs}">
-                <td class="border px-4 py-2" th:text="${job.id}" ></td>
-                <td class="border px-4 py-2" th:text="${job.description}"></td>
-                <td class="border px-4 py-2" th:text="${job.benefits}"></td>
-                <td class="border px-4 py-2" th:text="${job.level}"></td>
 
-            </tr>
-            </tbody>
-        </table>
-    </div>
-</div>
+
+<!-- CONTEÚDO -->
+
+<main class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 py-14">
+
+
+    <!-- CABEÇALHO -->
+
+    <section class="mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+
+
+        <div>
+
+                <span class="text-emerald-400 text-xs font-bold uppercase tracking-[3px]">
+
+                    Área empresarial
+
+                </span>
+
+
+            <h1 class="text-4xl sm:text-5xl font-extrabold mt-4">
+
+                Gerencie suas
+
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
+
+                        vagas.
+
+                    </span>
+
+            </h1>
+
+
+            <p class="text-gray-400 mt-4 text-base sm:text-lg">
+
+                Visualize e acompanhe as oportunidades cadastradas pela sua empresa.
+
+            </p>
+
+        </div>
+
+
+
+        <!-- BOTÃO NOVA VAGA -->
+
+        <a href="/company/jobs"
+           class="action-button inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-bold text-white whitespace-nowrap">
+
+            <span class="text-xl">+</span>
+
+            Nova vaga
+
+        </a>
+
+
+    </section>
+
+
+
+    <!-- INDICADORES -->
+
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-10">
+
+
+        <!-- TOTAL DE VAGAS -->
+
+        <div class="glass rounded-2xl p-6">
+
+            <div class="flex items-center justify-between">
+
+                <div>
+
+                    <p class="text-gray-400 text-sm font-medium">
+
+                        Total de vagas cadastradas
+
+                    </p>
+
+
+                    <h2 class="text-4xl font-extrabold mt-3 text-white"
+                        th:text="${#lists.size(jobs)}">
+
+                        0
+
+                    </h2>
+
+                </div>
+
+
+                <div class="w-14 h-14 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-2xl">
+
+                    ◫
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- STATUS -->
+
+        <div class="glass rounded-2xl p-6">
+
+            <div class="flex items-center justify-between">
+
+                <div>
+
+                    <p class="text-gray-400 text-sm font-medium">
+
+                        Gerenciamento
+
+                    </p>
+
+
+                    <h2 class="text-xl font-bold mt-3 text-white">
+
+                        Suas oportunidades
+
+                    </h2>
+
+
+                    <p class="text-gray-500 text-xs mt-2">
+
+                        Acompanhe suas publicações.
+
+                    </p>
+
+                </div>
+
+
+                <div class="w-14 h-14 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-2xl">
+
+                    ↗
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- TABELA -->
+
+    <section class="table-container rounded-2xl overflow-hidden shadow-2xl">
+
+
+        <!-- CABEÇALHO DA TABELA -->
+
+        <div class="p-6 sm:p-8 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+
+
+            <div>
+
+                <h2 class="text-xl font-bold">
+
+                    Vagas cadastradas
+
+                </h2>
+
+
+                <p class="text-gray-500 text-sm mt-2">
+
+                    Confira os detalhes das suas oportunidades.
+
+                </p>
+
+            </div>
+
+
+            <span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-4 py-2 w-fit">
+
+                    Painel de publicações
+
+                </span>
+
+
+        </div>
+
+
+
+        <!-- TABELA RESPONSIVA -->
+
+        <div class="overflow-x-auto">
+
+
+            <table class="w-full text-left">
+
+
+                <thead class="bg-[#111827]">
+
+                <tr>
+
+                    <th class="text-gray-400 text-xs uppercase tracking-wider font-semibold px-6 py-5">
+
+                        ID
+
+                    </th>
+
+
+                    <th class="text-gray-400 text-xs uppercase tracking-wider font-semibold px-6 py-5">
+
+                        Descrição da vaga
+
+                    </th>
+
+
+                    <th class="text-gray-400 text-xs uppercase tracking-wider font-semibold px-6 py-5">
+
+                        Benefícios
+
+                    </th>
+
+
+                    <th class="text-gray-400 text-xs uppercase tracking-wider font-semibold px-6 py-5">
+
+                        Nível
+
+                    </th>
+
+                </tr>
+
+                </thead>
+
+
+
+                <tbody class="divide-y divide-white/5">
+
+
+                <tr th:each="job : ${jobs}"
+                    class="table-row">
+
+
+                    <!-- ID -->
+
+                    <td class="px-6 py-6">
+
+                                <span class="text-emerald-400 font-bold text-sm"
+                                      th:text="${'#' + job.id}">
+
+                                    #1
+
+                                </span>
+
+                    </td>
+
+
+
+                    <!-- DESCRIÇÃO -->
+
+                    <td class="px-6 py-6 min-w-52">
+
+                        <div class="flex items-center gap-3">
+
+
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 shrink-0">
+
+                                ↗
+
+                            </div>
+
+
+                            <span class="text-white font-semibold text-sm"
+                                  th:text="${job.description}">
+
+                                        Desenvolvedor Full Stack
+
+                                    </span>
+
+
+                        </div>
+
+                    </td>
+
+
+
+                    <!-- BENEFÍCIOS -->
+
+                    <td class="px-6 py-6 min-w-52">
+
+                                <span class="text-gray-400 text-sm whitespace-pre-line"
+                                      th:text="${job.benefits}">
+
+                                    Plano de saúde
+
+                                </span>
+
+                    </td>
+
+
+
+                    <!-- NÍVEL -->
+
+                    <td class="px-6 py-6">
+
+                                <span class="inline-flex items-center bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold rounded-full px-3 py-2"
+                                      th:text="${job.level}">
+
+                                    Pleno
+
+                                </span>
+
+                    </td>
+
+
+                </tr>
+
+
+                </tbody>
+
+
+            </table>
+
+
+        </div>
+
+
+
+        <!-- ESTADO VAZIO -->
+
+        <div th:if="${#lists.isEmpty(jobs)}"
+             class="py-16 px-6 text-center border-t border-white/5">
+
+
+            <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-3xl mx-auto mb-5">
+
+                ◇
+
+            </div>
+
+
+            <h3 class="text-xl font-bold">
+
+                Nenhuma vaga cadastrada
+
+            </h3>
+
+
+            <p class="text-gray-500 text-sm mt-3 max-w-md mx-auto">
+
+                Sua empresa ainda não possui oportunidades publicadas.
+                Comece cadastrando sua primeira vaga.
+
+            </p>
+
+
+            <a href="/company/jobs"
+               class="action-button inline-block mt-7 px-6 py-3 rounded-xl font-bold text-sm">
+
+                Cadastrar primeira vaga →
+
+            </a>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- FOOTER -->
+
+    <footer class="border-t border-white/5 mt-20 pt-8 pb-6 text-center">
+
+        <p class="text-gray-600 text-sm">
+
+            © 2026 Gestão de Vagas. Todos os direitos reservados.
+
+        </p>
+
+
+        <p class="text-gray-700 text-xs mt-2">
+
+            Conectando empresas aos melhores talentos.
+
+        </p>
+
+    </footer>
+
+
+</main>
+
+
 </body>
+
 </html>

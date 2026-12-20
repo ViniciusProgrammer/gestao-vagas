@@ -1,26 +1,476 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
 
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <script src="https://cdn.tailwindcss.com"></script>
-    <title>Login da Empresa</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <title>Login Empresarial | Gestão de Vagas</title>
+
+    <style>
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass {
+            background: rgba(17, 24, 39, 0.88);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .background-glow {
+            background: radial-gradient(
+                    circle,
+                    rgba(16,185,129,.14),
+                    transparent 65%
+            );
+        }
+
+        .input-field {
+            width: 100%;
+            background: #111827;
+            border: 1px solid #374151;
+            color: white;
+            padding: 16px;
+            border-radius: 10px;
+            outline: none;
+            transition: all .25s ease;
+        }
+
+        .input-field::placeholder {
+            color: #6b7280;
+        }
+
+        .input-field:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16,185,129,.12);
+        }
+
+        .login-button {
+            background: linear-gradient(135deg, #059669, #10b981);
+            transition: all .25s ease;
+        }
+
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16,185,129,.25);
+        }
+
+        .feature-icon {
+            background: rgba(16,185,129,.10);
+            border: 1px solid rgba(16,185,129,.15);
+        }
+
+    </style>
+
 </head>
 
-<body class="bg-sky-950 h-screen items-center flex justify-center">
-<form action="" class="flex gap-24" th:action="@{/company/signIn}" method="post">
-    <div class="text-white max-w-80 text-6xl flex items-center">
-        Empresa faça o seu login
-    </div>
-    <div class="space-y-8 bg-zinc-950 rounded-md p-20">
-        <input type="text" name="username" class="bg-gray-50 text-gray-900 text-xd rounded w-96 block p-3 focus:outline-none focus:ring-green-600 focus:ring-2" placeholder="Usuário">
-        <input type="password" name="password" class="bg-gray-50 text-gray-900 text-xd rounded w-96 block p-3 focus:outline-none focus:ring-green-600 focus:ring-2" placeholder="Senha">
 
-        <p class="text-red-400" th:if="${error_message}" th:text="${error_message}" ></p>
-        <button class="bg-green-900 w-96 p-4 rounded text-white hover:bg-green-700">Entrar</button>
-        <a href="/company/create" class="block text-center text-green-700 underline underline-offset-2 hover:text-green-600">Crie sua conta</a>
-    </div>
-</form>
+<body class="min-h-screen bg-[#080d18] text-white flex items-center justify-center p-5 relative overflow-x-hidden">
+
+
+<!-- EFEITOS DE FUNDO -->
+
+<div class="background-glow fixed w-[600px] h-[600px] -top-60 -left-40 pointer-events-none"></div>
+
+<div class="background-glow fixed w-[500px] h-[500px] -bottom-60 -right-40 pointer-events-none"></div>
+
+
+
+<!-- CONTEÚDO -->
+
+<main class="relative z-10 w-full max-w-7xl grid lg:grid-cols-2 gap-16 items-center py-10">
+
+
+    <!-- APRESENTAÇÃO -->
+
+    <section class="hidden lg:flex flex-col justify-center space-y-10 px-8">
+
+
+        <!-- LOGO -->
+
+        <a href="/company/login" class="flex items-center gap-3">
+
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl">
+
+                ✦
+
+            </div>
+
+            <span class="text-xl font-bold tracking-tight">
+
+                    Gestão de <span class="text-emerald-400">Vagas.</span>
+
+                </span>
+
+        </a>
+
+
+
+        <!-- TÍTULO -->
+
+        <div class="space-y-5">
+
+                <span class="text-emerald-400 text-sm font-semibold uppercase tracking-[3px]">
+
+                    Portal empresarial
+
+                </span>
+
+
+            <h1 class="text-5xl xl:text-6xl font-extrabold leading-tight">
+
+                Sua empresa merece os
+
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
+
+                        melhores talentos.
+
+                    </span>
+
+            </h1>
+
+
+            <p class="text-gray-400 text-lg leading-relaxed max-w-lg">
+
+                Acesse sua área empresarial e gerencie suas oportunidades
+                de trabalho em um único lugar.
+
+            </p>
+
+        </div>
+
+
+
+        <!-- BENEFÍCIOS -->
+
+        <div class="space-y-6">
+
+
+            <div class="flex items-center gap-4">
+
+                <div class="feature-icon w-12 h-12 rounded-xl flex items-center justify-center text-emerald-400 text-xl shrink-0">
+
+                    ✓
+
+                </div>
+
+                <div>
+
+                    <h3 class="font-semibold">
+
+                        Gerenciamento de vagas
+
+                    </h3>
+
+                    <p class="text-sm text-gray-500">
+
+                        Organize suas oportunidades profissionais.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="flex items-center gap-4">
+
+                <div class="feature-icon w-12 h-12 rounded-xl flex items-center justify-center text-emerald-400 text-xl shrink-0">
+
+                    ✧
+
+                </div>
+
+                <div>
+
+                    <h3 class="font-semibold">
+
+                        Conexão com candidatos
+
+                    </h3>
+
+                    <p class="text-sm text-gray-500">
+
+                        Encontre profissionais para sua equipe.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="flex items-center gap-4">
+
+                <div class="feature-icon w-12 h-12 rounded-xl flex items-center justify-center text-emerald-400 text-xl shrink-0">
+
+                    ↗
+
+                </div>
+
+                <div>
+
+                    <h3 class="font-semibold">
+
+                        Mais organização
+
+                    </h3>
+
+                    <p class="text-sm text-gray-500">
+
+                        Centralize suas publicações em um só lugar.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+
+        <p class="text-xs text-gray-600 pt-5">
+
+            © 2026 Gestão de Vagas. Todos os direitos reservados.
+
+        </p>
+
+
+    </section>
+
+
+
+    <!-- CARD DE LOGIN -->
+
+    <section class="glass rounded-3xl p-8 sm:p-12 shadow-2xl w-full max-w-lg mx-auto">
+
+
+        <!-- LOGO MOBILE -->
+
+        <div class="flex items-center gap-3 mb-10 lg:hidden">
+
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl">
+
+                ✦
+
+            </div>
+
+            <span class="font-bold text-lg">
+
+                    Gestão de <span class="text-emerald-400">Vagas.</span>
+
+                </span>
+
+        </div>
+
+
+
+        <!-- CABEÇALHO -->
+
+        <div class="mb-10">
+
+            <div class="w-12 h-1 rounded-full bg-emerald-400 mb-6"></div>
+
+
+            <span class="text-emerald-400 text-xs font-bold uppercase tracking-[3px]">
+
+                    Bem-vinda, empresa!
+
+                </span>
+
+
+            <h2 class="text-3xl sm:text-4xl font-extrabold mt-4">
+
+                Acesse sua conta
+
+            </h2>
+
+
+            <p class="text-gray-400 mt-4 text-sm leading-relaxed">
+
+                Entre com suas credenciais para acessar
+                o painel de gerenciamento empresarial.
+
+            </p>
+
+        </div>
+
+
+
+        <!-- FORMULÁRIO -->
+
+        <form th:action="@{/company/signIn}"
+              method="post"
+              class="space-y-6">
+
+
+            <!-- USUÁRIO -->
+
+            <div>
+
+                <label for="username"
+                       class="block text-sm font-semibold text-gray-300 mb-2">
+
+                    Nome de usuário
+
+                </label>
+
+
+                <input type="text"
+                       id="username"
+                       name="username"
+                       autocomplete="username"
+                       required
+                       class="input-field"
+                       placeholder="Digite seu usuário">
+
+            </div>
+
+
+
+            <!-- SENHA -->
+
+            <div>
+
+                <div class="flex items-center justify-between mb-2">
+
+                    <label for="password"
+                           class="block text-sm font-semibold text-gray-300">
+
+                        Senha
+
+                    </label>
+
+                </div>
+
+
+                <div class="relative">
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           autocomplete="current-password"
+                           required
+                           class="input-field pr-14"
+                           placeholder="Digite sua senha">
+
+
+                    <button type="button"
+                            id="togglePassword"
+                            class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-emerald-400 transition"
+                            aria-label="Mostrar senha"
+                            aria-pressed="false">
+
+                        ◉
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ERRO DO BACKEND -->
+
+            <div th:if="${error_message}"
+                 class="bg-red-500/10 border border-red-500/20 rounded-xl p-4">
+
+                <p class="text-red-400 text-sm"
+                   th:text="${error_message}">
+
+                </p>
+
+            </div>
+
+
+
+            <!-- BOTÃO -->
+
+            <button type="submit"
+                    class="login-button w-full py-4 rounded-xl font-bold text-white shadow-lg">
+
+                Entrar no painel →
+
+            </button>
+
+
+
+            <!-- CADASTRO -->
+
+            <div class="text-center pt-6 border-t border-white/10">
+
+                <p class="text-sm text-gray-400">
+
+                    Sua empresa ainda não possui uma conta?
+
+                </p>
+
+
+                <a href="/company/create"
+                   class="inline-block mt-3 text-emerald-400 font-semibold hover:text-emerald-300 transition">
+
+                    Criar conta empresarial →
+
+                </a>
+
+            </div>
+
+
+        </form>
+
+
+    </section>
+
+
+</main>
+
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+    const password = document.getElementById("password");
+
+    const togglePassword = document.getElementById("togglePassword");
+
+
+    togglePassword.addEventListener("click", () => {
+
+        const isPassword = password.type === "password";
+
+        password.type = isPassword ? "text" : "password";
+
+        togglePassword.setAttribute(
+            "aria-pressed",
+            String(isPassword)
+        );
+
+        togglePassword.setAttribute(
+            "aria-label",
+            isPassword ? "Ocultar senha" : "Mostrar senha"
+        );
+
+    });
+
+</script>
+
+
 </body>
+
 </html>

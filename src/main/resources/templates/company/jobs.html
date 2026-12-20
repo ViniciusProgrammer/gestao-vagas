@@ -1,61 +1,574 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
 
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <script src="https://cdn.tailwindcss.com"></script>
-    <title>Cadastro de Vagas</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <title>Publicar vaga | Gestão de Vagas</title>
+
+    <style>
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass {
+            background: rgba(17, 24, 39, 0.88);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .background-glow {
+            background: radial-gradient(
+                    circle,
+                    rgba(16,185,129,.13),
+                    transparent 65%
+            );
+        }
+
+        .input-field {
+            width: 100%;
+            background: #111827;
+            border: 1px solid #374151;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            outline: none;
+            transition: all .25s ease;
+        }
+
+        .input-field::placeholder {
+            color: #6b7280;
+        }
+
+        .input-field:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16,185,129,.12);
+        }
+
+        .publish-button {
+            background: linear-gradient(135deg, #059669, #10b981);
+            transition: all .25s ease;
+        }
+
+        .publish-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16,185,129,.25);
+        }
+
+        .feature-card {
+            background: rgba(31,41,55,.55);
+            border: 1px solid rgba(255,255,255,.06);
+        }
+
+    </style>
+
 </head>
 
-<body class="bg-white h-screen flex flex-col">
-<nav class="bg-zinc-900 p-4 flex justify-between items-center">
-    <div>
-        <a href="/company/jobs" class="text-white text-lg font-semibold">Cadastro</a>
+
+<body class="min-h-screen bg-[#080d18] text-white relative overflow-x-hidden">
+
+
+<!-- EFEITOS DE FUNDO -->
+
+<div class="background-glow fixed w-[600px] h-[600px] -top-60 -left-40 pointer-events-none"></div>
+
+<div class="background-glow fixed w-[500px] h-[500px] top-96 -right-60 pointer-events-none"></div>
+
+
+
+<!-- NAVBAR -->
+
+<nav class="glass sticky top-0 z-50 border-b border-white/5">
+
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+
+        <div class="h-20 flex items-center justify-between">
+
+
+            <!-- LOGO -->
+
+            <a href="/company/jobs" class="flex items-center gap-3">
+
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl">
+
+                    ✦
+
+                </div>
+
+                <span class="font-bold text-lg tracking-tight">
+
+                        Gestão de <span class="text-emerald-400">Vagas.</span>
+
+                    </span>
+
+            </a>
+
+
+
+            <!-- NAVEGAÇÃO -->
+
+            <div class="flex items-center gap-2 sm:gap-5 text-sm font-medium">
+
+                <a href="/company/jobs"
+                   class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg px-3 sm:px-4 py-2">
+
+                    Cadastro
+
+                </a>
+
+
+                <a href="/company/jobs/list"
+                   class="text-gray-400 hover:text-white transition px-3 py-2">
+
+                    Listagem
+
+                </a>
+
+
+                <a href="/company/logout"
+                   class="text-gray-400 hover:text-red-400 transition px-3 py-2">
+
+                    Sair
+
+                </a>
+
+            </div>
+
+        </div>
+
     </div>
-    <div>
-        <a href="/company/jobs/list" class="text-white text-lg font-semibold">Listagem</a>
-    </div>
-    <div>
-        <a href="/company/logout" class="text-white text-lg font-semibold">Logout</a>
-    </div>
+
 </nav>
 
-<div class="flex-grow flex items-center justify-center">
-    <div class="bg-gray-200 rounded-lg p-8 w-3/4 max-w-xl shadow-lg">
-        <h1 class="text-gray-800 text-3xl mb-6">Cadastro de vagas</h1>
 
-        <form th:action="@{/company/jobs}" th:object="${jobs}" method="post" class="space-y-4">
-            <div>
-                <label for="" class="text-gray-700">Descrição da vaga</label>
-                <input type="text" placeholder="Ex: Desenvolvedor Full Stack"
-                       name="description"
-                       th:field="*{description}"
-                       class="w-full bg-gray-100 text-gray-800 text-lg rounded p-2 focus:outline-none focus:ring-green-600 focus:ring-2"
-                >
+
+<!-- CONTEÚDO PRINCIPAL -->
+
+<main class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 py-14">
+
+
+    <!-- CABEÇALHO -->
+
+    <section class="mb-12">
+
+            <span class="text-emerald-400 text-xs font-bold uppercase tracking-[3px]">
+
+                Área empresarial
+
+            </span>
+
+
+        <h1 class="text-4xl sm:text-5xl font-extrabold mt-4 leading-tight">
+
+            Publique uma nova
+
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
+
+                    oportunidade.
+
+                </span>
+
+        </h1>
+
+
+        <p class="text-gray-400 mt-4 text-base sm:text-lg max-w-2xl leading-relaxed">
+
+            Encontre profissionais qualificados e fortaleça sua equipe.
+            Preencha os dados abaixo para cadastrar uma nova oportunidade.
+
+        </p>
+
+    </section>
+
+
+
+    <!-- ÁREA DO FORMULÁRIO -->
+
+    <div class="grid lg:grid-cols-3 gap-8 items-start">
+
+
+        <!-- FORMULÁRIO -->
+
+        <section class="lg:col-span-2 glass rounded-3xl p-7 sm:p-10 shadow-2xl">
+
+
+            <div class="mb-8">
+
+                <div class="flex items-center gap-3 mb-5">
+
+                    <div class="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-xl">
+
+                        ✧
+
+                    </div>
+
+                    <div>
+
+                        <h2 class="text-xl font-bold">
+
+                            Informações da vaga
+
+                        </h2>
+
+                        <p class="text-gray-500 text-sm">
+
+                            Preencha os detalhes da oportunidade.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="border-t border-white/10"></div>
+
             </div>
-            <div>
-                <label for="" class="text-gray-700">Nível</label>
-                <input type="text" placeholder="Ex: Pleno"
-                       name="level"
-                       th:field="*{level}"
-                       class="w-full bg-gray-100 text-gray-800 text-lg rounded p-2 focus:outline-none focus:ring-green-600 focus:ring-2"
-                >
+
+
+
+            <form th:action="@{/company/jobs}"
+                  th:object="${jobs}"
+                  method="post"
+                  class="space-y-6">
+
+
+                <!-- DESCRIÇÃO -->
+
+                <div>
+
+                    <label for="description"
+                           class="block text-sm font-semibold text-gray-300 mb-2">
+
+                        Título da vaga
+
+                    </label>
+
+
+                    <input type="text"
+                           id="description"
+                           th:field="*{description}"
+                           required
+                           maxlength="150"
+                           class="input-field"
+                           placeholder="Ex: Desenvolvedor Full Stack">
+
+
+                    <p class="text-gray-500 text-xs mt-2">
+
+                        Utilize um título claro para atrair os profissionais certos.
+
+                    </p>
+
+                </div>
+
+
+
+                <!-- NÍVEL -->
+
+                <div>
+
+                    <label for="level"
+                           class="block text-sm font-semibold text-gray-300 mb-2">
+
+                        Nível profissional
+
+                    </label>
+
+
+                    <input type="text"
+                           id="level"
+                           th:field="*{level}"
+                           required
+                           class="input-field"
+                           placeholder="Ex: Júnior, Pleno ou Sênior">
+
+
+                    <p class="text-gray-500 text-xs mt-2">
+
+                        Informe o nível de experiência esperado para a posição.
+
+                    </p>
+
+                </div>
+
+
+
+                <!-- BENEFÍCIOS -->
+
+                <div>
+
+                    <label for="benefits"
+                           class="block text-sm font-semibold text-gray-300 mb-2">
+
+                        Benefícios oferecidos
+
+                    </label>
+
+
+                    <textarea id="benefits"
+                              th:field="*{benefits}"
+                              rows="5"
+                              required
+                              maxlength="1000"
+                              class="input-field resize-none"
+                              placeholder="Ex: Plano de saúde, vale-alimentação, vale-transporte, Gympass..."></textarea>
+
+
+                    <p class="text-gray-500 text-xs mt-2">
+
+                        Apresente os benefícios que tornam essa oportunidade atrativa.
+
+                    </p>
+
+                </div>
+
+
+
+                <!-- ERRO -->
+
+                <div th:if="${error_message}"
+                     class="bg-red-500/10 border border-red-500/20 rounded-xl p-4">
+
+                    <p class="text-red-400 text-sm"
+                       th:text="${error_message}">
+
+                    </p>
+
+                </div>
+
+
+
+                <!-- BOTÃO -->
+
+                <div class="pt-3">
+
+                    <button type="submit"
+                            class="publish-button w-full py-4 rounded-xl font-bold text-white shadow-lg">
+
+                        Publicar oportunidade →
+
+                    </button>
+
+                </div>
+
+
+            </form>
+
+        </section>
+
+
+
+        <!-- PAINEL LATERAL -->
+
+        <aside class="space-y-6">
+
+
+            <!-- CARD INFORMATIVO -->
+
+            <div class="glass rounded-2xl p-6">
+
+                <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-2xl mb-5">
+
+                    ✦
+
+                </div>
+
+
+                <h3 class="text-lg font-bold">
+
+                    Encontre os talentos certos.
+
+                </h3>
+
+
+                <p class="text-gray-400 text-sm mt-3 leading-relaxed">
+
+                    Uma descrição bem elaborada ajuda os candidatos
+                    a compreenderem melhor a oportunidade oferecida.
+
+                </p>
+
             </div>
-            <div>
-                <label for="" class="text-gray-700">Benefícios da vaga</label>
-                <input type="text" placeholder="Ex: Gympass"
-                       name="benefits"
-                       th:field="*{benefits}"
-                       class="w-full bg-gray-100 text-gray-800 text-lg rounded p-2 focus:outline-none focus:ring-green-600 focus:ring-2"
-                >
+
+
+
+            <!-- DICAS -->
+
+            <div class="feature-card rounded-2xl p-6">
+
+                <h3 class="font-bold text-white mb-5">
+
+                    Dicas para sua publicação
+
+                </h3>
+
+
+                <div class="space-y-5">
+
+
+                    <div class="flex gap-3">
+
+                            <span class="text-emerald-400 text-lg">
+
+                                ✓
+
+                            </span>
+
+                        <div>
+
+                            <p class="text-sm font-semibold">
+
+                                Seja objetivo
+
+                            </p>
+
+                            <p class="text-xs text-gray-500 mt-1">
+
+                                Escolha um título que represente a função.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="flex gap-3">
+
+                            <span class="text-emerald-400 text-lg">
+
+                                ✓
+
+                            </span>
+
+                        <div>
+
+                            <p class="text-sm font-semibold">
+
+                                Defina o nível
+
+                            </p>
+
+                            <p class="text-xs text-gray-500 mt-1">
+
+                                Informe a experiência esperada.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="flex gap-3">
+
+                            <span class="text-emerald-400 text-lg">
+
+                                ✓
+
+                            </span>
+
+                        <div>
+
+                            <p class="text-sm font-semibold">
+
+                                Destaque benefícios
+
+                            </p>
+
+                            <p class="text-xs text-gray-500 mt-1">
+
+                                Mostre os diferenciais da oportunidade.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
             </div>
-            <p class="text-red-600" th:if="${error_message}" th:text="${error_message}"></p>
-            <div>
-                <button class="bg-green-900 w-full py-3 rounded text-white text-lg hover:bg-green-700">Cadastrar</button>
-            </div>
-        </form>
+
+
+
+            <!-- ACESSO À LISTAGEM -->
+
+            <a href="/company/jobs/list"
+               class="block glass rounded-2xl p-6 hover:border-emerald-500/30 transition group">
+
+                <div class="flex items-center justify-between">
+
+                    <div>
+
+                        <h3 class="font-bold text-white">
+
+                            Minhas vagas
+
+                        </h3>
+
+                        <p class="text-gray-500 text-xs mt-2">
+
+                            Gerencie suas publicações.
+
+                        </p>
+
+                    </div>
+
+
+                    <span class="text-emerald-400 text-xl group-hover:translate-x-1 transition">
+
+                            →
+
+                        </span>
+
+                </div>
+
+            </a>
+
+
+        </aside>
+
+
     </div>
-</div>
+
+
+
+    <!-- FOOTER -->
+
+    <footer class="border-t border-white/5 mt-20 pt-8 pb-6 text-center">
+
+        <p class="text-gray-600 text-sm">
+
+            © 2026 Gestão de Vagas. Todos os direitos reservados.
+
+        </p>
+
+        <p class="text-gray-700 text-xs mt-2">
+
+            Conectando empresas aos melhores talentos.
+
+        </p>
+
+    </footer>
+
+
+</main>
+
+
 </body>
+
 </html>

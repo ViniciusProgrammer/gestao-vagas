@@ -1,26 +1,354 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
 
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <script src="https://cdn.tailwindcss.com"></script>
-    <title>Login do Candidato</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <title>Login | Gestão de Vagas</title>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .background-glow {
+            background: radial-gradient(
+                    circle,
+                    rgba(16,185,129,.13),
+                    transparent 65%
+            );
+        }
+
+        .input-field {
+            width: 100%;
+            background: #111827;
+            border: 1px solid #374151;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            outline: none;
+            transition: all .25s ease;
+        }
+
+        .input-field::placeholder {
+            color: #6b7280;
+        }
+
+        .input-field:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16,185,129,.12);
+        }
+
+        .login-button {
+            background: linear-gradient(135deg, #059669, #10b981);
+            transition: all .25s ease;
+        }
+
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16,185,129,.25);
+        }
+    </style>
+
 </head>
 
-<body class="bg-gray-900 h-screen items-center flex justify-center">
-<form action="" class="flex gap-24" th:action="@{/candidate/signIn}" method="post">
-    <div class="text-white max-w-80 text-6xl flex items-center">
-        Gestão de Vagas
-    </div>
-    <div class="space-y-8 bg-zinc-950 rounded-md p-20">
-        <input type="text" name="username" class="bg-gray-50 text-gray-900 text-xd rounded w-96 block p-3 focus:outline-none focus:ring-green-600 focus:ring-2" placeholder="Usuário">
-        <input type="password" name="password" class="bg-gray-50 text-gray-900 text-xd rounded w-96 block p-3 focus:outline-none focus:ring-green-600 focus:ring-2" placeholder="Senha">
 
-        <p class="text-red-400" th:if="${error_message}" th:text="${error_message}" ></p>
-        <button class="bg-green-900 w-96 p-4 rounded text-white hover:bg-green-700">Entrar</button>
-        <a href="/candidate/create" class="block text-center text-green-700 underline underline-offset-2 hover:text-green-600">Crie sua conta</a>
-    </div>
-</form>
+<body class="min-h-screen bg-[#080d18] text-white flex items-center justify-center p-5 relative overflow-x-hidden">
+
+<!-- Efeitos de iluminação -->
+<div class="background-glow absolute w-[600px] h-[600px] -top-60 -left-40 pointer-events-none"></div>
+<div class="background-glow absolute w-[500px] h-[500px] -bottom-60 -right-40 pointer-events-none"></div>
+
+
+<main class="relative z-10 w-full max-w-6xl grid lg:grid-cols-2 gap-12 items-center">
+
+
+    <!-- APRESENTAÇÃO -->
+    <section class="hidden lg:flex flex-col justify-center space-y-10 px-8">
+
+        <!-- Logo -->
+        <a href="/candidate/jobs" class="flex items-center gap-3">
+
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl">
+                ✦
+            </div>
+
+            <span class="text-xl font-bold tracking-tight">
+                    Gestão de <span class="text-emerald-400">Vagas.</span>
+                </span>
+
+        </a>
+
+
+        <!-- Texto principal -->
+        <div class="space-y-5">
+
+                <span class="text-emerald-400 text-sm font-semibold uppercase tracking-[3px]">
+                    Bem-vindo de volta
+                </span>
+
+            <h1 class="text-5xl xl:text-6xl font-extrabold leading-tight">
+
+                Seu próximo passo profissional
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
+                        começa aqui.
+                    </span>
+
+            </h1>
+
+            <p class="text-gray-400 text-lg leading-relaxed max-w-lg">
+
+                Acesse sua conta, acompanhe suas oportunidades
+                e continue construindo sua trajetória profissional.
+
+            </p>
+
+        </div>
+
+
+        <!-- Benefícios -->
+        <div class="space-y-5 pt-3">
+
+            <div class="flex items-center gap-4">
+
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                    ✓
+                </div>
+
+                <div>
+                    <h3 class="font-semibold">
+                        Acompanhe suas candidaturas
+                    </h3>
+
+                    <p class="text-sm text-gray-500">
+                        Tenha suas oportunidades sempre por perto.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="flex items-center gap-4">
+
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                    ✧
+                </div>
+
+                <div>
+                    <h3 class="font-semibold">
+                        Descubra novas oportunidades
+                    </h3>
+
+                    <p class="text-sm text-gray-500">
+                        Encontre vagas alinhadas ao seu perfil.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="flex items-center gap-4">
+
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                    ↗
+                </div>
+
+                <div>
+                    <h3 class="font-semibold">
+                        Evolua profissionalmente
+                    </h3>
+
+                    <p class="text-sm text-gray-500">
+                        Construa novas possibilidades para sua carreira.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <p class="text-xs text-gray-600 pt-8">
+            © 2026 Gestão de Vagas. Todos os direitos reservados.
+        </p>
+
+    </section>
+
+
+
+    <!-- FORMULÁRIO DE LOGIN -->
+    <section class="glass rounded-3xl p-8 sm:p-12 shadow-2xl w-full max-w-xl mx-auto">
+
+
+        <!-- Logo mobile -->
+        <div class="flex items-center gap-3 mb-10 lg:hidden">
+
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl">
+                ✦
+            </div>
+
+            <span class="font-bold text-lg">
+                    Gestão de <span class="text-emerald-400">Vagas.</span>
+                </span>
+
+        </div>
+
+
+        <!-- Cabeçalho -->
+        <div class="mb-9">
+
+            <div class="w-12 h-1 rounded-full bg-emerald-400 mb-6"></div>
+
+            <span class="text-emerald-400 text-xs font-bold uppercase tracking-[3px]">
+                    Acesse sua conta
+                </span>
+
+            <h2 class="text-3xl sm:text-4xl font-extrabold mt-3">
+                Bem-vindo de volta!
+            </h2>
+
+            <p class="text-gray-400 mt-3 text-sm leading-relaxed">
+                Informe suas credenciais para acessar sua conta.
+            </p>
+
+        </div>
+
+
+        <!-- Formulário -->
+        <form th:action="@{/candidate/signIn}"
+              method="post"
+              class="space-y-6">
+
+
+            <!-- Usuário -->
+            <div>
+
+                <label class="block text-sm font-semibold text-gray-300 mb-2">
+                    Nome de usuário
+                </label>
+
+                <input type="text"
+                       name="username"
+                       autocomplete="username"
+                       required
+                       class="input-field"
+                       placeholder="Digite seu usuário">
+
+            </div>
+
+
+            <!-- Senha -->
+            <div>
+
+                <label class="block text-sm font-semibold text-gray-300 mb-2">
+                    Senha
+                </label>
+
+                <div class="relative">
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           autocomplete="current-password"
+                           required
+                           class="input-field pr-14"
+                           placeholder="Digite sua senha">
+
+                    <button type="button"
+                            id="togglePassword"
+                            class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-emerald-400 transition"
+                            aria-label="Mostrar senha"
+                            aria-pressed="false">
+                        ◉
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- Erro -->
+            <div th:if="${error_message}"
+                 class="bg-red-500/10 border border-red-500/20 rounded-xl p-4">
+
+                <p class="text-red-400 text-sm"
+                   th:text="${error_message}">
+                </p>
+
+            </div>
+
+
+            <!-- Botão -->
+            <button type="submit"
+                    class="login-button w-full py-4 rounded-xl font-bold text-white shadow-lg">
+
+                Entrar na minha conta →
+
+            </button>
+
+
+            <!-- Cadastro -->
+            <div class="text-center pt-5 border-t border-white/10">
+
+                <p class="text-sm text-gray-400">
+                    Ainda não possui uma conta?
+                </p>
+
+                <a href="/candidate/create"
+                   class="inline-block mt-3 text-emerald-400 font-semibold hover:text-emerald-300 transition">
+
+                    Crie sua conta gratuitamente →
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+
+<!-- JAVASCRIPT -->
+<script>
+
+    const password = document.getElementById("password");
+    const togglePassword = document.getElementById("togglePassword");
+
+    togglePassword.addEventListener("click", () => {
+
+        const isPassword = password.type === "password";
+
+        password.type = isPassword ? "text" : "password";
+
+        togglePassword.setAttribute(
+            "aria-pressed",
+            String(isPassword)
+        );
+
+        togglePassword.setAttribute(
+            "aria-label",
+            isPassword ? "Ocultar senha" : "Mostrar senha"
+        );
+
+    });
+
+</script>
+
 </body>
 </html>

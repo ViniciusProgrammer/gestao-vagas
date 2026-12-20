@@ -1,50 +1,340 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-    <head>
 
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <script src="https://cdn.tailwindcss.com"></script>
-        <title>Vagas  Disponíveis</title>
-    </head>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <body class="bg-gray-900">
-        <nav class="bg-gray-800">
-            <div class="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
-                <div class="relative flex h-16 items-center justify-start text-white">
-                    <div class="space-x-4">
-                        <a href="/candidate/profile">Profile</a>
-                        <a href="/candidate/jobs"  class="bg-gray-900 rounded-md px-3 py-2">Vagas</a>
-                        <a href="/candidate/logout">Sair</a>
+    <script src="https://cdn.tailwindcss.com"></script>
 
-                    </div>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <title>Vagas disponíveis | Gestão de Vagas</title>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .background-glow {
+            background: radial-gradient(
+                    circle,
+                    rgba(16,185,129,.12),
+                    transparent 65%
+            );
+        }
+
+        .job-card {
+            background: linear-gradient(
+                    145deg,
+                    rgba(31,41,55,.95),
+                    rgba(17,24,39,.95)
+            );
+            border: 1px solid rgba(255,255,255,.07);
+            transition: all .3s ease;
+        }
+
+        .job-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(16,185,129,.4);
+            box-shadow: 0 15px 35px rgba(0,0,0,.25);
+        }
+
+        .search-input {
+            background: #111827;
+            border: 1px solid #374151;
+            color: white;
+            outline: none;
+            transition: .2s;
+        }
+
+        .search-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16,185,129,.12);
+        }
+
+        .apply-button {
+            background: linear-gradient(135deg,#059669,#10b981);
+            transition: .25s;
+        }
+
+        .apply-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16,185,129,.2);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-[#080d18] text-white relative overflow-x-hidden">
+
+<!-- Iluminação do fundo -->
+<div class="background-glow fixed w-[600px] h-[600px] -top-60 -left-40 pointer-events-none"></div>
+<div class="background-glow fixed w-[500px] h-[500px] top-96 -right-60 pointer-events-none"></div>
+
+
+<!-- NAVBAR -->
+<nav class="glass sticky top-0 z-50 border-b border-white/5">
+
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+
+        <div class="h-20 flex items-center justify-between">
+
+            <!-- Logo -->
+            <a href="/candidate/jobs" class="flex items-center gap-3">
+
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl">
+                    ✦
                 </div>
-            </div>
-        </nav>
-        <div class="container mx-auto mt-24 text-center">
-            <form method="get" th:action="@{/candidate/jobs}">
-                <input type="text" name="filter" th:value="${param.filter}"
-                class="bg-gray-50 text-gray-500 rounded w-96 p-3 focus:outline-none"
-                placeholder="Busca de vaga" />
 
-                <button class="bg-green-600 hover:bg-green-500 text-white w-24 p-3 ml-2 rounded">Buscar</button>
-            </form>
+                <span class="font-bold text-lg tracking-tight">
+                        Gestão de <span class="text-emerald-400">Vagas.</span>
+                    </span>
 
-            <div class="max-w-md mx-auto mt-10">
-                <div th:each="job: ${jobs}" class="text-white bg-gray-800 rounded-lg p-4 mb-4 shadow-md text-justify">
-                    <form th:action="@{/candidate/jobs/apply}" method="post">
-                        <input type="hidden" name="jobId" th:value="${job.id}">
-                        <h3 th:text="${job.description}" class="font-bold"></h3>
-                        <span th:text="${job.level}" class="block"></span>
-                        <span class="mt-4 block font-bold">Benefícios</span>
-                        <span th:text="${job.benefits}" class="block"></span>
-                        <button class="bg-gray-500 hover:bg-gray-400 text-white font-bold py-2 px-4 rounded mt-4">Aplicar</button>
-                    </form>
-                </div>
+            </a>
+
+
+            <!-- Navegação -->
+            <div class="flex items-center gap-2 sm:gap-5 text-sm font-medium">
+
+                <a href="/candidate/profile"
+                   class="text-gray-400 hover:text-white transition px-3 py-2">
+                    Perfil
+                </a>
+
+                <a href="/candidate/jobs"
+                   class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg px-3 sm:px-4 py-2">
+                    Vagas
+                </a>
+
+                <a href="/candidate/logout"
+                   class="text-gray-400 hover:text-red-400 transition px-3 py-2">
+                    Sair
+                </a>
 
             </div>
 
         </div>
-    </body>
+
+    </div>
+
+</nav>
+
+
+<!-- CONTEÚDO -->
+<main class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 py-16">
+
+
+    <!-- CABEÇALHO -->
+    <section class="mb-12">
+
+        <div class="max-w-3xl">
+
+                <span class="text-emerald-400 text-xs font-bold uppercase tracking-[3px]">
+                    Oportunidades profissionais
+                </span>
+
+            <h1 class="text-4xl sm:text-5xl font-extrabold mt-4 leading-tight">
+                Encontre sua próxima
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
+                        oportunidade.
+                    </span>
+            </h1>
+
+            <p class="text-gray-400 mt-4 text-base sm:text-lg leading-relaxed">
+                Explore oportunidades, descubra novas possibilidades
+                e encontre uma vaga alinhada com seus objetivos.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- PESQUISA -->
+    <section class="glass rounded-2xl p-5 sm:p-6 mb-12">
+
+        <form method="get"
+              th:action="@{/candidate/jobs}"
+              class="flex flex-col sm:flex-row gap-3">
+
+            <div class="relative flex-1">
+
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-xl">
+                        ⌕
+                    </span>
+
+                <input type="text"
+                       name="filter"
+                       th:value="${param.filter}"
+                       class="search-input w-full rounded-xl py-4 pl-12 pr-4"
+                       placeholder="Pesquise por cargo, habilidade ou palavra-chave...">
+
+            </div>
+
+            <button type="submit"
+                    class="apply-button rounded-xl px-8 py-4 font-bold text-white">
+                Buscar vagas →
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- TÍTULO DA LISTAGEM -->
+    <section class="mb-7 flex items-center justify-between">
+
+        <div>
+            <h2 class="text-2xl font-bold">
+                Vagas disponíveis
+            </h2>
+
+            <p class="text-gray-500 text-sm mt-2">
+                Confira as oportunidades encontradas.
+            </p>
+        </div>
+
+        <div class="hidden sm:flex items-center gap-2 text-sm text-gray-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Oportunidades
+        </div>
+
+    </section>
+
+
+    <!-- LISTAGEM DE VAGAS -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <article th:each="job : ${jobs}"
+                 class="job-card rounded-2xl p-6 sm:p-7 flex flex-col">
+
+            <form th:action="@{/candidate/jobs/apply}"
+                  method="post"
+                  class="flex flex-col flex-1">
+
+                <input type="hidden"
+                       name="jobId"
+                       th:value="${job.id}">
+
+
+                <!-- CABEÇALHO DO CARD -->
+                <div class="flex items-start justify-between gap-4 mb-6">
+
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-2xl shrink-0">
+                        ↗
+                    </div>
+
+                    <span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-3 py-2">
+                            Oportunidade
+                        </span>
+
+                </div>
+
+
+                <!-- DESCRIÇÃO -->
+                <div class="mb-6">
+
+                    <h3 th:text="${job.description}"
+                        class="text-xl font-bold text-white leading-snug">
+                    </h3>
+
+                    <div class="flex items-center gap-2 mt-3 text-gray-400 text-sm">
+
+                        <span class="text-emerald-400">◆</span>
+
+                        <span th:text="${job.level}">
+                            </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DIVISOR -->
+                <div class="border-t border-white/10 mb-6"></div>
+
+
+                <!-- BENEFÍCIOS -->
+                <div class="mb-7 flex-1">
+
+                    <div class="flex items-center gap-2 mb-3">
+
+                        <span class="text-emerald-400">✧</span>
+
+                        <h4 class="text-sm font-bold text-gray-200">
+                            Benefícios
+                        </h4>
+
+                    </div>
+
+                    <p th:text="${job.benefits}"
+                       class="text-gray-400 text-sm leading-relaxed whitespace-pre-line">
+                    </p>
+
+                </div>
+
+
+                <!-- BOTÃO -->
+                <button type="submit"
+                        class="apply-button w-full rounded-xl py-4 font-bold text-white">
+                    Candidatar-se à vaga →
+                </button>
+
+            </form>
+
+        </article>
+
+    </section>
+
+
+    <!-- ESTADO SEM VAGAS -->
+    <section th:if="${#lists.isEmpty(jobs)}"
+             class="glass rounded-2xl p-12 text-center mt-6">
+
+        <div class="text-5xl mb-5 text-gray-500">
+            ◇
+        </div>
+
+        <h3 class="text-xl font-bold text-white">
+            Nenhuma vaga encontrada
+        </h3>
+
+        <p class="text-gray-400 mt-3 text-sm">
+            Não encontramos oportunidades com esse filtro.
+            Experimente pesquisar por outros termos.
+        </p>
+
+        <a href="/candidate/jobs"
+           class="inline-block mt-6 text-emerald-400 hover:text-emerald-300 font-semibold transition">
+            Ver todas as vagas →
+        </a>
+
+    </section>
+
+
+    <!-- RODAPÉ -->
+    <footer class="border-t border-white/5 mt-20 pt-8 pb-6 text-center">
+
+        <p class="text-gray-600 text-sm">
+            © 2026 Gestão de Vagas. Todos os direitos reservados.
+        </p>
+
+        <p class="text-gray-700 text-xs mt-2">
+            Conectando talentos a oportunidades.
+        </p>
+
+    </footer>
+
+</main>
+
+</body>
 </html>

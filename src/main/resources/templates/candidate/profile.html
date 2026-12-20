@@ -1,49 +1,419 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
 
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <script src="https://cdn.tailwindcss.com"></script>
-    <title>Perfil do Candidato</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <title>Meu Perfil | Gestão de Vagas</title>
+
+    <style>
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .background-glow {
+            background: radial-gradient(
+                    circle,
+                    rgba(16,185,129,.13),
+                    transparent 65%
+            );
+        }
+
+        .profile-card {
+            background: linear-gradient(
+                    145deg,
+                    rgba(31,41,55,.95),
+                    rgba(17,24,39,.95)
+            );
+            border: 1px solid rgba(255,255,255,.07);
+        }
+
+        .info-card {
+            background: rgba(31,41,55,.55);
+            border: 1px solid rgba(255,255,255,.06);
+            transition: all .25s ease;
+        }
+
+        .info-card:hover {
+            border-color: rgba(16,185,129,.35);
+            transform: translateY(-2px);
+        }
+
+    </style>
+
 </head>
 
-<body class="bg-gray-900">
-<nav class="bg-gray-800">
-    <div class="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
-        <div class="relative flex h-16 items-center justify-start text-white">
-            <div class="space-x-4">
-                <a href="/candidate/profile" class="bg-gray-900 rounded-md px-3 py-2">Profile</a>
-                <a href="/candidate/jobs">Vagas</a>
-                <a href="/candidate/logout">Sair</a>
+
+<body class="min-h-screen bg-[#080d18] text-white relative overflow-x-hidden">
+
+
+<!-- EFEITOS DE FUNDO -->
+
+<div class="background-glow fixed w-[600px] h-[600px] -top-60 -left-40 pointer-events-none"></div>
+
+<div class="background-glow fixed w-[500px] h-[500px] top-96 -right-60 pointer-events-none"></div>
+
+
+
+<!-- NAVBAR -->
+
+<nav class="glass sticky top-0 z-50 border-b border-white/5">
+
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+
+        <div class="h-20 flex items-center justify-between">
+
+
+            <!-- LOGO -->
+
+            <a href="/candidate/jobs" class="flex items-center gap-3">
+
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl">
+                    ✦
+                </div>
+
+                <span class="font-bold text-lg tracking-tight">
+                        Gestão de <span class="text-emerald-400">Vagas.</span>
+                    </span>
+
+            </a>
+
+
+
+            <!-- LINKS -->
+
+            <div class="flex items-center gap-2 sm:gap-5 text-sm font-medium">
+
+                <a href="/candidate/profile"
+                   class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg px-3 sm:px-4 py-2">
+
+                    Perfil
+
+                </a>
+
+                <a href="/candidate/jobs"
+                   class="text-gray-400 hover:text-white transition px-3 py-2">
+
+                    Vagas
+
+                </a>
+
+                <a href="/candidate/logout"
+                   class="text-gray-400 hover:text-red-400 transition px-3 py-2">
+
+                    Sair
+
+                </a>
 
             </div>
 
         </div>
+
     </div>
+
 </nav>
-<div class="container mx-auto mt-8">
-    <div class="bg-gray-800 p-8 rounded-lg shadow-md">
-
-        <h1 class="text-2xl font-bold text-gray-100 text-center mb-8" th:text="${user.name}" ></h1>
 
 
-        <form th:object="${user}">
-            <div class="text-center mb-4">
-                <p class="text-gray-400">
-                    <span class="font-bold">Usuário: </span> <span th:text="${user.username}" ></span>
-                </p>
 
-                <p class="text-gray-400">
-                    <span class="font-bold">E-mail: </span> <span th:text="${user.email}" ></span>
-                </p>
+<!-- CONTEÚDO PRINCIPAL -->
 
-                <p class="text-gray-400">
-                    <span class="font-bold">Descrição: </span> <span th:text="${user.description}" ></span>
-                </p>
+<main class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-14">
+
+
+    <!-- CABEÇALHO -->
+
+    <section class="mb-10">
+
+            <span class="text-emerald-400 text-xs font-bold uppercase tracking-[3px]">
+
+                Área do candidato
+
+            </span>
+
+        <h1 class="text-4xl sm:text-5xl font-extrabold mt-4">
+
+            Meu perfil
+
+        </h1>
+
+        <p class="text-gray-400 mt-3 text-base">
+
+            Visualize suas informações e conheça seu espaço profissional.
+
+        </p>
+
+    </section>
+
+
+
+    <!-- CARD PRINCIPAL DO PERFIL -->
+
+    <section class="profile-card rounded-3xl overflow-hidden shadow-2xl">
+
+
+        <!-- BANNER -->
+
+        <div class="h-36 sm:h-48 bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 relative overflow-hidden">
+
+            <div class="absolute w-72 h-72 rounded-full border border-emerald-400/10 -top-40 -right-10"></div>
+
+            <div class="absolute w-56 h-56 rounded-full border border-emerald-400/10 -bottom-40 right-40"></div>
+
+            <div class="absolute inset-0 bg-gradient-to-r from-transparent to-emerald-400/5"></div>
+
+        </div>
+
+
+
+        <!-- IDENTIDADE -->
+
+        <div class="px-6 sm:px-10 pb-10">
+
+
+            <div class="flex flex-col sm:flex-row sm:items-end gap-5 -mt-12 relative">
+
+
+                <!-- AVATAR -->
+
+                <div class="w-28 h-28 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-700 border-4 border-[#111827] flex items-center justify-center shadow-xl shrink-0">
+
+                        <span class="text-4xl font-extrabold text-white"
+                              th:text="${#strings.substring(user.name,0,1).toUpperCase()}">
+                            C
+                        </span>
+
+                </div>
+
+
+
+                <!-- NOME -->
+
+                <div class="pb-2">
+
+                    <h2 class="text-2xl sm:text-3xl font-extrabold"
+                        th:text="${user.name}">
+
+                        Nome do candidato
+
+                    </h2>
+
+                    <p class="text-gray-400 text-sm mt-2">
+
+                        <span class="text-emerald-400">●</span>
+                        Perfil de candidato
+
+                    </p>
+
+                </div>
+
+
             </div>
-        </form>
-    </div>
-</div>
+
+
+
+            <!-- DIVISOR -->
+
+            <div class="border-t border-white/10 my-9"></div>
+
+
+
+            <!-- INFORMAÇÕES -->
+
+            <div>
+
+                <div class="mb-6">
+
+                    <h3 class="text-xl font-bold">
+
+                        Informações pessoais
+
+                    </h3>
+
+                    <p class="text-gray-500 text-sm mt-2">
+
+                        Seus dados cadastrados na plataforma.
+
+                    </p>
+
+                </div>
+
+
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+
+                    <!-- USUÁRIO -->
+
+                    <div class="info-card rounded-2xl p-5">
+
+                        <div class="flex items-center gap-3 mb-4">
+
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-xl">
+
+                                @
+
+                            </div>
+
+                            <span class="text-gray-400 text-sm font-medium">
+
+                                    Nome de usuário
+
+                                </span>
+
+                        </div>
+
+                        <p class="text-white font-semibold break-words"
+                           th:text="${user.username}">
+
+                            username
+
+                        </p>
+
+                    </div>
+
+
+
+                    <!-- EMAIL -->
+
+                    <div class="info-card rounded-2xl p-5">
+
+                        <div class="flex items-center gap-3 mb-4">
+
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-xl">
+
+                                ✉
+
+                            </div>
+
+                            <span class="text-gray-400 text-sm font-medium">
+
+                                    E-mail
+
+                                </span>
+
+                        </div>
+
+                        <p class="text-white font-semibold break-all"
+                           th:text="${user.email}">
+
+                            email@exemplo.com
+
+                        </p>
+
+                    </div>
+
+
+
+                    <!-- DESCRIÇÃO -->
+
+                    <div class="info-card rounded-2xl p-5 md:col-span-2">
+
+                        <div class="flex items-center gap-3 mb-4">
+
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-xl">
+
+                                ✧
+
+                            </div>
+
+                            <span class="text-gray-400 text-sm font-medium">
+
+                                    Sobre mim
+
+                                </span>
+
+                        </div>
+
+                        <p class="text-gray-300 leading-relaxed whitespace-pre-line"
+                           th:text="${user.description}">
+
+                            Descrição profissional do candidato.
+
+                        </p>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+
+    <!-- CARD DE AÇÃO -->
+
+    <section class="glass rounded-2xl p-7 sm:p-8 mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+
+        <div>
+
+            <h3 class="text-lg font-bold">
+
+                Pronto para sua próxima oportunidade?
+
+            </h3>
+
+            <p class="text-gray-400 text-sm mt-2">
+
+                Explore as vagas disponíveis e encontre novas possibilidades.
+
+            </p>
+
+        </div>
+
+
+        <a href="/candidate/jobs"
+           class="inline-flex justify-center items-center gap-2 bg-gradient-to-r from-emerald-600 to-emerald-400 hover:from-emerald-500 hover:to-emerald-300 text-white font-bold rounded-xl px-6 py-4 transition shadow-lg shadow-emerald-900/20 whitespace-nowrap">
+
+            Explorar vagas →
+
+        </a>
+
+    </section>
+
+
+
+    <!-- FOOTER -->
+
+    <footer class="border-t border-white/5 mt-16 pt-8 pb-6 text-center">
+
+        <p class="text-gray-600 text-sm">
+
+            © 2026 Gestão de Vagas. Todos os direitos reservados.
+
+        </p>
+
+        <p class="text-gray-700 text-xs mt-2">
+
+            Conectando talentos a oportunidades.
+
+        </p>
+
+    </footer>
+
+
+</main>
+
 </body>
+
 </html>

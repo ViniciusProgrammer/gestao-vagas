@@ -55,7 +55,7 @@ public class CreateJobControllerTest {
                                 "Authorization",
                                 TestUtils.generateToken(
                                         company.getId(),
-                                        "JAVAGAS_@123#"
+                                        "test-only-secret-not-used-in-production"
                                 )
                         )
                 )
@@ -78,7 +78,7 @@ public class CreateJobControllerTest {
                                 "Authorization",
                                 TestUtils.generateToken(
                                         UUID.randomUUID(),
-                                        "JAVAGAS_@123#"
+                                        "test-only-secret-not-used-in-production"
                                 )
                         ))
                 .andExpect(status().isBadRequest());

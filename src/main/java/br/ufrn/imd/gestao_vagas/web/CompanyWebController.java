@@ -1,144 +1,142 @@
 package br.ufrn.imd.gestao_vagas.web;
 
-import br.ufrn.imd.gestao_vagas.modules.company.dto.AuthCompanyDTO;
-import br.ufrn.imd.gestao_vagas.modules.company.dto.CreateJobDTO;
-import br.ufrn.imd.gestao_vagas.modules.company.entities.CompanyEntity;
-import br.ufrn.imd.gestao_vagas.modules.company.entities.JobEntity;
-import br.ufrn.imd.gestao_vagas.modules.company.repositories.JobRepository;
-import br.ufrn.imd.gestao_vagas.modules.company.usecases.AuthCompanyUseCase;
-import br.ufrn.imd.gestao_vagas.modules.company.usecases.CreateCompanyUseCase;
-import br.ufrn.imd.gestao_vagas.modules.company.usecases.CreateJobsUseCase;
-import br.ufrn.imd.gestao_vagas.providers.JWTprovider;
-import jakarta.servlet.http.HttpSession;
-import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.UUID;
+import br.ufrn.imd.gestao_vagas.modules.company.dto.CreateCompanyDTO;
+import br.ufrn.imd.gestao_vagas.modules.company.dto.CreateJobsDTO;
+import br.ufrn.imd.gestao_vagas.modules.company.service.CreateCompanyService;
+import br.ufrn.imd.gestao_vagas.modules.company.service.CreateJobService;
+import br.ufrn.imd.gestao_vagas.modules.company.service.ListAllJobsCompanyService;
+import br.ufrn.imd.gestao_vagas.modules.company.service.LoginCompanyService;
+import jakarta.servlet.http.HttpSession;
 
-/** Paginas HTML da empresa. O token JWT fica na sessao e e validado a cada pagina. */
+/**
+ * Paginas HTML da empresa. Mesmo desenho do candidato: o token JWT fica no
+ * SecurityContext guardado na sessao, em authentication.getDetails().
+ */
 @Controller
+@RequestMapping("/company")
 public class CompanyWebController {
 
-    private static final String TOKEN = "company_token";
+    @Autowired
+    private LoginCompanyService loginCompanyService;
 
     @Autowired
-    private AuthCompanyUseCase authCompanyUseCase;
-    @Autowired
-    private CreateCompanyUseCase createCompanyUseCase;
-    @Autowired
-    private CreateJobsUseCase createJobsUseCase;
-    @Autowired
-    private JobRepository jobRepository;
-    @Autowired
-    private JWTprovider jwtProvider;
+    private CreateCompanyService createCompanyService;
 
-    @GetMapping("/company/login")
+    @Autowired
+    private CreateJobService createJobService;
+
+    @Autowired
+    private ListAllJobsCompanyService listAllJobsCompanyService;
+
+    @GetMapping("/login")
     public String login() {
         return "company/login";
     }
 
-    @PostMapping("/company/signIn")
-    public String signIn(@RequestParam String username, @RequestParam String password,
-                         HttpSession session, Model model) {
+    @PostMapping("/signIn")
+    public String signIn(RedirectAttributes redirectAttributes, HttpSession session, String username, String password) {
+
         try {
-            var token = authCompanyUseCase.execute(new AuthCompanyDTO(password, username));
-            session.setAttribute(TOKEN, token.getAcess_token());
+            var token = this.loginCompanyService.execute(username, password);
+            var grants = token.getRoles().stream()
+                    .map(role -> new SimpleGrantedAuthority("ROLE_" + role.toString().toUpperCase())).toList();
+
+            UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(null, null, grants);
+            auth.setDetails(token.getAccess_token());
+
+            SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
+            securityContext.setAuthentication(auth);
+            SecurityContextHolder.setContext(securityContext);
+            session.setAttribute("SPRING_SECURITY_CONTEXT", securityContext);
+
             return "redirect:/company/jobs";
-        } catch (Exception e) {
-            model.addAttribute("error_message", "Usuário ou senha incorretos");
-            return "company/login";
+        } catch (HttpClientErrorException e) {
+            redirectAttributes.addFlashAttribute("error_message", "Usuário/Senha incorretos");
+            return "redirect:/company/login";
         }
     }
 
-    @GetMapping("/company/logout")
+    @GetMapping("/logout")
     public String logout(HttpSession session) {
+        SecurityContextHolder.clearContext();
         session.invalidate();
         return "redirect:/company/login";
     }
 
-    @GetMapping("/company/create")
-    public String createForm(Model model) {
-        model.addAttribute("company", new CompanyEntity());
+    @GetMapping("/create")
+    public String create(Model model) {
+        model.addAttribute("company", new CreateCompanyDTO());
         return "company/create";
     }
 
-    @PostMapping("/company/create")
-    public String create(@Valid @ModelAttribute("company") CompanyEntity company,
-                         BindingResult result, Model model) {
-        if (result.hasErrors()) {
-            model.addAttribute("error_message", result.getAllErrors().get(0).getDefaultMessage());
-            return "company/create";
-        }
+    @PostMapping("/create")
+    public String save(CreateCompanyDTO company, Model model) {
+
         try {
-            createCompanyUseCase.execute(company);
+            this.createCompanyService.execute(company);
             return "redirect:/company/login";
-        } catch (Exception e) {
-            model.addAttribute("error_message", "Usuário ou e-mail já cadastrado");
-            return "company/create";
+        } catch (RuntimeException ex) {
+            model.addAttribute("error_message", ex.getMessage());
         }
+
+        model.addAttribute("company", company);
+        return "company/create";
     }
 
-    @GetMapping("/company/jobs")
-    public String jobForm(HttpSession session, Model model) {
-        if (companyId(session) == null) {
-            return "redirect:/company/login";
-        }
-        model.addAttribute("jobs", new CreateJobDTO());
+    @GetMapping("/jobs")
+    @PreAuthorize("hasRole('COMPANY')")
+    public String jobs(Model model) {
+        model.addAttribute("jobs", new CreateJobsDTO());
         return "company/jobs";
     }
 
-    @PostMapping("/company/jobs")
-    public String createJob(@Valid @ModelAttribute("jobs") CreateJobDTO dto, BindingResult result,
-                            HttpSession session, Model model) {
-        var id = companyId(session);
-        if (id == null) {
-            return "redirect:/company/login";
-        }
-        if (result.hasErrors()) {
-            model.addAttribute("error_message", result.getAllErrors().get(0).getDefaultMessage());
-            return "company/jobs";
-        }
+    @PostMapping("/jobs")
+    @PreAuthorize("hasRole('COMPANY')")
+    public String saveJob(CreateJobsDTO jobs, Model model) {
+
         try {
-            createJobsUseCase.execute(JobEntity.builder()
-                    .description(dto.getDescription())
-                    .benefits(dto.getBenefits())
-                    .level(dto.getLevel())
-                    .companyId(id)
-                    .build());
+            this.createJobService.execute(jobs, getToken());
             return "redirect:/company/jobs/list";
-        } catch (Exception e) {
-            model.addAttribute("error_message", "Não foi possível cadastrar a vaga");
-            return "company/jobs";
+        } catch (HttpClientErrorException e) {
+            return "redirect:/company/login";
+        } catch (RuntimeException e) {
+            model.addAttribute("error_message", e.getMessage());
         }
+
+        model.addAttribute("jobs", jobs);
+        return "company/jobs";
     }
 
-    @GetMapping("/company/jobs/list")
-    public String list(HttpSession session, Model model) {
-        var id = companyId(session);
-        if (id == null) {
+    @GetMapping("/jobs/list")
+    @PreAuthorize("hasRole('COMPANY')")
+    public String list(Model model) {
+
+        try {
+            var result = this.listAllJobsCompanyService.execute(getToken());
+            model.addAttribute("jobs", result);
+            return "company/list";
+        } catch (HttpClientErrorException e) {
             return "redirect:/company/login";
         }
-        model.addAttribute("jobs", jobRepository.findByCompanyId(id));
-        return "company/list";
     }
 
-    private UUID companyId(HttpSession session) {
-        var token = (String) session.getAttribute(TOKEN);
-        if (token == null) {
-            return null;
-        }
-        var decoded = jwtProvider.validateToken("Bearer " + token);
-        if (decoded == null) {
-            session.removeAttribute(TOKEN);
-            return null;
-        }
-        return UUID.fromString(decoded.getSubject());
+    private String getToken() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getDetails().toString();
     }
 }

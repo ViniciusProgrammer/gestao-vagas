@@ -1,32 +1,39 @@
 package br.ufrn.imd.gestao_vagas.modules.candidate.service;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
+import br.ufrn.imd.gestao_vagas.modules.candidate.CandidateEntity;
 import br.ufrn.imd.gestao_vagas.modules.candidate.dto.CreateCandidateDTO;
+import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.CreateCandidateUseCase;
+import jakarta.validation.Validator;
 
 @Service
 public class CreateCandidateService {
 
-    @Value("${host.api.gestao.vagas}")
-    private String hostAPIGestaoVagas;
+    @Autowired
+    private CreateCandidateUseCase createCandidateUseCase;
 
-    public void execute(CreateCandidateDTO createCandidateDTO) {
+    @Autowired
+    private Validator validator;
 
-        RestTemplate rt = new RestTemplate();
+    /** Lanca IllegalArgumentException com a mensagem a mostrar na tela. */
+    public void execute(CreateCandidateDTO dto) {
+        var candidate = new CandidateEntity();
+        candidate.setUsername(dto.getUsername());
+        candidate.setPassword(dto.getPassword());
+        candidate.setName(dto.getName());
+        candidate.setEmail(dto.getEmail());
+        candidate.setDescription(dto.getDescription());
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
-        HttpEntity<CreateCandidateDTO> request = new HttpEntity<>(createCandidateDTO ,headers);
-
-        var url = hostAPIGestaoVagas.concat("/candidate/");
-
-        var result = rt.postForObject(url, request, String.class);
-        System.out.println(result);
+        var violations = validator.validate(candidate);
+        if (!violations.isEmpty()) {
+            throw new IllegalArgumentException(violations.iterator().next().getMessage());
+        }
+        try {
+            createCandidateUseCase.execute(candidate);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Usuário ou e-mail já cadastrado");
+        }
     }
 }

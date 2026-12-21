@@ -2,6 +2,7 @@ package br.ufrn.imd.gestao_vagas.modules.company.entities;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -57,6 +58,7 @@ public class JobEntity {
             insertable = false,
             updatable = false
     )
+    @JsonIgnore
     private CompanyEntity companyEntity;
 
     @CreationTimestamp

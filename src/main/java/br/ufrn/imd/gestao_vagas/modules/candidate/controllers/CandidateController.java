@@ -1,141 +1,137 @@
 package br.ufrn.imd.gestao_vagas.modules.candidate.controllers;
 
-import java.util.UUID;
+import br.ufrn.imd.gestao_vagas.modules.candidate.CandidateEntity;
+import br.ufrn.imd.gestao_vagas.modules.candidate.dto.ProfileCandidateResponseDTO;
+import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.ApplyJobCandidateUseCase;
+import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.CreateCandidateUseCase;
+import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.ListAllByJobsFilterUseCase;
+import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.ProfileCandidateUseCase;
+import br.ufrn.imd.gestao_vagas.modules.company.entities.JobEntity;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.RestController;
 
-import br.com.vraposo.front_gestao_vagas.modules.candidate.dto.CreateCandidateDTO;
-import br.com.vraposo.front_gestao_vagas.modules.candidate.service.ApplyJobService;
-import br.com.vraposo.front_gestao_vagas.modules.candidate.service.CandidateService;
-import br.com.vraposo.front_gestao_vagas.modules.candidate.service.CreateCandidateService;
-import br.com.vraposo.front_gestao_vagas.modules.candidate.service.FindJobsService;
-import br.com.vraposo.front_gestao_vagas.modules.candidate.service.ProfileCandidateService;
-import br.com.vraposo.front_gestao_vagas.utils.FormatErrorMessage;
-import jakarta.servlet.http.HttpSession;
+import java.util.List;
+import java.util.UUID;
 
-@Controller
+@RestController
 @RequestMapping("/candidate")
+@Tag(name = "Candidato", description = "Informações do candidato")
 public class CandidateController {
 
     @Autowired
-    private CandidateService candidateService;
+    private CreateCandidateUseCase createCandidateUseCase;
 
     @Autowired
-    private ProfileCandidateService profileCandidateService;
+    private ProfileCandidateUseCase profileCandidateUseCase;
 
     @Autowired
-    private FindJobsService findJobsService;
+    private ListAllByJobsFilterUseCase listAllByJobsFilterUseCase;
 
     @Autowired
-    private ApplyJobService applyJobService;
+    private ApplyJobCandidateUseCase applyJobCandidateUseCase;
 
-    @Autowired
-    private CreateCandidateService createCandidateService;
-
-    @GetMapping("/login")
-    public String login() {
-        return "candidate/login";
-    }
-
-    @PostMapping("/signIn")
-    public String signIn(RedirectAttributes redirectAttributes, HttpSession session, String username, String password) {
+    @PostMapping("/")
+    @Operation(summary = "Cadastro de candidato", description = "Essa função é responsável por cadastrar um candidato")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", content = {
+                    @Content(
+                            schema = @Schema(implementation = CandidateEntity.class)
+                    )
+            }),
+            @ApiResponse(responseCode = "400", description = "Usuário já existe")
+    })
+    public ResponseEntity<Object> create(
+            @Valid @RequestBody CandidateEntity candidateEntity) {
 
         try {
-            var token = this.candidateService.login(username, password);
-            var grants = token.getRoles().stream()
-                    .map(role -> new SimpleGrantedAuthority("ROLE_" + role.toString().toUpperCase())).toList();
-
-            UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(null, null, grants);
-            auth.setDetails(token.getAccess_token());
-
-            SecurityContextHolder.getContext().setAuthentication(auth);
-            SecurityContext securityContext = SecurityContextHolder.getContext();
-            session.setAttribute("SPRING_SECURITY_CONTEXT", securityContext);
-            session.setAttribute("token", token);
-
-            return "redirect:/candidate/profile";
-
-        } catch (HttpClientErrorException e) {
-            redirectAttributes.addFlashAttribute("error_message", "Usuário/Senha incorretos");
-            return "redirect:/candidate/login";
+            var result = this.createCandidateUseCase.execute(candidateEntity);
+            return ResponseEntity.ok().body(result);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
-    @GetMapping("/profile")
+    @GetMapping("/")
     @PreAuthorize("hasRole('CANDIDATE')")
-    public String profile(Model model) {
+    @Operation(summary = "Perfil do candidato", description = "Essa função é responsável por buscar as informações do perfil do candidato")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", content = {
+                    @Content(
+                            schema = @Schema(implementation = ProfileCandidateResponseDTO.class)
+                    )
+            }),
+            @ApiResponse(responseCode = "400", description = "User not found")
+    })
+    @SecurityRequirement(name = "jwt_auth")
+    public ResponseEntity<Object> get(HttpServletRequest request) {
 
-        try{
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            var user = this.profileCandidateService.execute(authentication.getDetails().toString());
+        var idCandidate = request.getAttribute("candidate_id");
 
-            model.addAttribute("user", user);
-
-            return "candidate/profile";
-        }catch(HttpClientErrorException e){
-            return "redirect:/candidate/login";
-        }
-    }
-
-    @GetMapping("/jobs")
-    @PreAuthorize("hasRole('CANDIDATE')")
-    public String  jobs(Model model, String filter){
-
-        try{
-            if(filter != null) {
-
-                var jobs = this.findJobsService.execute(getToken(), filter);
-                model.addAttribute("jobs", jobs);
+        try {
+            if (idCandidate == null) {
+                return ResponseEntity.status(401)
+                        .body("Candidato não autenticado");
             }
-        }catch(HttpClientErrorException e){
-            return "redirect:/candidate/login";
+
+            var profile = this.profileCandidateUseCase.execute(
+                    UUID.fromString(idCandidate.toString())
+            );
+
+            return ResponseEntity.ok().body(profile);
+
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
-        return "candidate/jobs";
     }
 
-    @PostMapping("/jobs/apply")
+    @GetMapping("/job")
     @PreAuthorize("hasRole('CANDIDATE')")
-    public String applyJob(@RequestParam("jobId") UUID jobId) {
-        this.applyJobService.execute(getToken(), jobId);
-        return "redirect:/candidate/jobs";
+    @Operation(summary = "Lista de vagas disponível para candidato", description = "Essa função é responsável por listar todas as vagas disponiveis baseadas no filtro")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", content = {
+                    @Content(
+                            array = @ArraySchema(schema = @Schema(implementation = JobEntity.class))
+                    )
+            })
+    })
+    @SecurityRequirement(name = "jwt_auth")
+    public List<JobEntity> findJobByFilter(@RequestParam String filter) {
+        return this.listAllByJobsFilterUseCase.execute(filter);
     }
 
-    @GetMapping("/create")
-    public String create(Model model){
-        model.addAttribute("candidate", new CreateCandidateDTO());
-        return "candidate/create";
-    }
+    @PostMapping("/job/apply")
+    @PreAuthorize("hasRole('CANDIDATE')")
+    @Operation(summary = "Inscrição do candidato para uma vaga", description = "Essa função é responsável por realizar a inscrição do candidato em uma vaga.")
+    @SecurityRequirement(name = "jwt_auth")
+    public ResponseEntity<Object> applyJob(HttpServletRequest request, @RequestBody UUID idJob) {
+        var idCandidate = request.getAttribute("candidate_id");
 
-    @PostMapping("/create")
-    public String save(CreateCandidateDTO candidate, Model model){
+       try {
+           var result = this.applyJobCandidateUseCase.execute(UUID.fromString(idCandidate.toString()), idJob);
 
-        try{
-            this.createCandidateService.execute(candidate);
-
-        }catch(HttpClientErrorException ex){
-            model.addAttribute("error_message", FormatErrorMessage.formatErrorMessage(ex.getResponseBodyAsString()));
-        }
-
-        model.addAttribute("candidate", candidate);
-        return "candidate/create";
-    }
-
-    private String getToken(){
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication.getDetails().toString();
+           return ResponseEntity.ok().body(result);
+       } catch(Exception e) {
+           return ResponseEntity.badRequest().body(e.getMessage());
+       }
     }
 }

@@ -1,5 +1,6 @@
 package br.ufrn.imd.gestao_vagas.security;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -41,7 +42,6 @@ public class SecurityConfig {
                             // paginas web: a autenticacao e feita pela sessao nos controllers
                             "/",
                             "/candidate/login", "/candidate/create", "/candidate/signIn",
-                            "/candidate/profile", "/candidate/jobs", "/candidate/jobs/apply",
                             "/candidate/logout",
                             "/company/login", "/company/create", "/company/signIn",
                             "/company/jobs", "/company/jobs/list", "/company/logout"
@@ -49,6 +49,15 @@ public class SecurityConfig {
 
                     auth.anyRequest().authenticated();
                 })
+                // paginas do candidato: sem sessao valida, volta para o login em vez de 403
+                .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, e) -> {
+                    var path = request.getRequestURI();
+                    if (path.equals("/candidate/profile") || path.startsWith("/candidate/jobs")) {
+                        response.sendRedirect("/candidate/login");
+                    } else {
+                        response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                    }
+                }))
                 .addFilterBefore(securityCandidateFilter, BasicAuthenticationFilter.class)
                 .addFilterBefore(securityCompanyFilter, BasicAuthenticationFilter.class);
 

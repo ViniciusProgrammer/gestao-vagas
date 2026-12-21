@@ -1,144 +1,156 @@
 package br.ufrn.imd.gestao_vagas.web;
 
-import br.ufrn.imd.gestao_vagas.modules.candidate.CandidateEntity;
-import br.ufrn.imd.gestao_vagas.modules.candidate.dto.AuthCandicateRequestDTO;
-import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.ApplyJobCandidateUseCase;
-import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.AuthCandidateUseCase;
-import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.CreateCandidateUseCase;
-import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.ListAllByJobsFilterUseCase;
-import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.ProfileCandidateUseCase;
-import br.ufrn.imd.gestao_vagas.providers.JWTCandidateProvider;
-import jakarta.servlet.http.HttpSession;
-import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-
 import java.util.UUID;
 
-/** Paginas HTML do candidato. O token JWT fica na sessao e e validado a cada pagina. */
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import br.ufrn.imd.gestao_vagas.modules.candidate.dto.CreateCandidateDTO;
+import br.ufrn.imd.gestao_vagas.modules.candidate.service.ApplyJobService;
+import br.ufrn.imd.gestao_vagas.modules.candidate.service.CandidateService;
+import br.ufrn.imd.gestao_vagas.modules.candidate.service.CreateCandidateService;
+import br.ufrn.imd.gestao_vagas.modules.candidate.service.FindJobsService;
+import br.ufrn.imd.gestao_vagas.modules.candidate.service.ProfileCandidateService;
+import jakarta.servlet.http.HttpSession;
+
+/**
+ * Paginas HTML do candidato (parte "front" do curso). O token JWT fica no
+ * SecurityContext guardado na sessao, em authentication.getDetails().
+ */
 @Controller
+@RequestMapping("/candidate")
 public class CandidateWebController {
 
-    private static final String TOKEN = "candidate_token";
+    @Autowired
+    private CandidateService candidateService;
 
     @Autowired
-    private AuthCandidateUseCase authCandidateUseCase;
-    @Autowired
-    private CreateCandidateUseCase createCandidateUseCase;
-    @Autowired
-    private ProfileCandidateUseCase profileCandidateUseCase;
-    @Autowired
-    private ListAllByJobsFilterUseCase listAllByJobsFilterUseCase;
-    @Autowired
-    private ApplyJobCandidateUseCase applyJobCandidateUseCase;
-    @Autowired
-    private JWTCandidateProvider jwtCandidateProvider;
+    private ProfileCandidateService profileCandidateService;
 
-    @GetMapping("/")
-    public String home() {
-        return "redirect:/candidate/login";
-    }
+    @Autowired
+    private FindJobsService findJobsService;
 
-    @GetMapping("/candidate/login")
+    @Autowired
+    private ApplyJobService applyJobService;
+
+    @Autowired
+    private CreateCandidateService createCandidateService;
+
+    @GetMapping("/login")
     public String login() {
         return "candidate/login";
     }
 
-    @PostMapping("/candidate/signIn")
-    public String signIn(@RequestParam String username, @RequestParam String password,
-                         HttpSession session, Model model) {
+    @PostMapping("/signIn")
+    public String signIn(RedirectAttributes redirectAttributes, HttpSession session, String username, String password) {
+
         try {
-            var token = authCandidateUseCase.excute(new AuthCandicateRequestDTO(username, password));
-            session.setAttribute(TOKEN, token.getAcess_token());
+            var token = this.candidateService.login(username, password);
+            var grants = token.getRoles().stream()
+                    .map(role -> new SimpleGrantedAuthority("ROLE_" + role.toString().toUpperCase())).toList();
+
+            UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(null, null, grants);
+            auth.setDetails(token.getAccess_token());
+
+            SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
+            securityContext.setAuthentication(auth);
+            SecurityContextHolder.setContext(securityContext);
+            session.setAttribute("SPRING_SECURITY_CONTEXT", securityContext);
+            session.setAttribute("token", token);
+
             return "redirect:/candidate/profile";
-        } catch (Exception e) {
-            model.addAttribute("error_message", "Usuário ou senha incorretos");
-            return "candidate/login";
+
+        } catch (HttpClientErrorException e) {
+            redirectAttributes.addFlashAttribute("error_message", "Usuário/Senha incorretos");
+            return "redirect:/candidate/login";
         }
     }
 
-    @GetMapping("/candidate/logout")
+    @GetMapping("/logout")
     public String logout(HttpSession session) {
+        SecurityContextHolder.clearContext();
         session.invalidate();
         return "redirect:/candidate/login";
     }
 
-    @GetMapping("/candidate/create")
-    public String createForm(Model model) {
-        model.addAttribute("candidate", new CandidateEntity());
-        return "candidate/create";
-    }
+    @GetMapping("/profile")
+    @PreAuthorize("hasRole('CANDIDATE')")
+    public String profile(Model model) {
 
-    @PostMapping("/candidate/create")
-    public String create(@Valid @ModelAttribute("candidate") CandidateEntity candidate,
-                         BindingResult result, Model model) {
-        if (result.hasErrors()) {
-            model.addAttribute("error_message", result.getAllErrors().get(0).getDefaultMessage());
-            return "candidate/create";
-        }
         try {
-            createCandidateUseCase.execute(candidate);
-            return "redirect:/candidate/login";
-        } catch (Exception e) {
-            model.addAttribute("error_message", "Usuário ou e-mail já cadastrado");
-            return "candidate/create";
-        }
-    }
+            var user = this.profileCandidateService.execute(getToken());
 
-    @GetMapping("/candidate/profile")
-    public String profile(HttpSession session, Model model) {
-        var id = candidateId(session);
-        if (id == null) {
-            return "redirect:/candidate/login";
-        }
-        try {
-            model.addAttribute("user", profileCandidateUseCase.execute(id));
+            model.addAttribute("user", user);
+
             return "candidate/profile";
-        } catch (Exception e) {
-            session.invalidate();
+        } catch (HttpClientErrorException e) {
             return "redirect:/candidate/login";
         }
     }
 
-    @GetMapping("/candidate/jobs")
-    public String jobs(@RequestParam(defaultValue = "") String filter, HttpSession session, Model model) {
-        if (candidateId(session) == null) {
+    @GetMapping("/jobs")
+    @PreAuthorize("hasRole('CANDIDATE')")
+    public String jobs(Model model, String filter) {
+
+        try {
+            if (filter != null) {
+                var jobs = this.findJobsService.execute(getToken(), filter);
+                model.addAttribute("jobs", jobs);
+            }
+        } catch (HttpClientErrorException e) {
             return "redirect:/candidate/login";
         }
-        model.addAttribute("jobs", listAllByJobsFilterUseCase.execute(filter));
         return "candidate/jobs";
     }
 
-    @PostMapping("/candidate/jobs/apply")
-    public String apply(@RequestParam UUID jobId, HttpSession session) {
-        var id = candidateId(session);
-        if (id == null) {
-            return "redirect:/candidate/login";
-        }
+    @PostMapping("/jobs/apply")
+    @PreAuthorize("hasRole('CANDIDATE')")
+    public String applyJob(@RequestParam("jobId") UUID jobId) {
         try {
-            applyJobCandidateUseCase.execute(id, jobId);
-        } catch (Exception ignored) {
+            this.applyJobService.execute(getToken(), jobId);
+        } catch (HttpClientErrorException e) {
+            return "redirect:/candidate/login";
+        } catch (RuntimeException e) {
             // vaga inexistente: volta para a lista
         }
         return "redirect:/candidate/jobs";
     }
 
-    private UUID candidateId(HttpSession session) {
-        var token = (String) session.getAttribute(TOKEN);
-        if (token == null) {
-            return null;
+    @GetMapping("/create")
+    public String create(Model model) {
+        model.addAttribute("candidate", new CreateCandidateDTO());
+        return "candidate/create";
+    }
+
+    @PostMapping("/create")
+    public String save(CreateCandidateDTO candidate, Model model) {
+
+        try {
+            this.createCandidateService.execute(candidate);
+            return "redirect:/candidate/login";
+        } catch (RuntimeException ex) {
+            model.addAttribute("error_message", ex.getMessage());
         }
-        var decoded = jwtCandidateProvider.validateToken("Bearer " + token);
-        if (decoded == null) {
-            session.removeAttribute(TOKEN);
-            return null;
-        }
-        return UUID.fromString(decoded.getSubject());
+
+        model.addAttribute("candidate", candidate);
+        return "candidate/create";
+    }
+
+    private String getToken() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getDetails().toString();
     }
 }

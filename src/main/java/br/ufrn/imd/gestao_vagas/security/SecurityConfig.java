@@ -44,7 +44,7 @@ public class SecurityConfig {
                             "/candidate/login", "/candidate/create", "/candidate/signIn",
                             "/candidate/logout",
                             "/company/login", "/company/create", "/company/signIn",
-                            "/company/jobs", "/company/jobs/list", "/company/logout"
+                            "/company/logout"
                     ).permitAll().requestMatchers(PERMIT_ALL_LIST).permitAll();
 
                     auth.anyRequest().authenticated();
@@ -54,6 +54,8 @@ public class SecurityConfig {
                     var path = request.getRequestURI();
                     if (path.equals("/candidate/profile") || path.startsWith("/candidate/jobs")) {
                         response.sendRedirect("/candidate/login");
+                    } else if (path.equals("/company/jobs") || path.startsWith("/company/jobs/")) {
+                        response.sendRedirect("/company/login");
                     } else {
                         response.sendError(HttpServletResponse.SC_FORBIDDEN);
                     }

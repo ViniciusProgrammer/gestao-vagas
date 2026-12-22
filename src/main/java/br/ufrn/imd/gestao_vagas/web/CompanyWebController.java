@@ -135,6 +135,32 @@ public class CompanyWebController {
         }
     }
 
+    @Autowired
+    private br.ufrn.imd.gestao_vagas.modules.company.service.CompanyTokenReader tokenReader;
+
+    @Autowired
+    private br.ufrn.imd.gestao_vagas.modules.company.repositories.JobRepository jobRepository;
+
+    @Autowired
+    private br.ufrn.imd.gestao_vagas.modules.candidate.repository.ApplyJobRepository applyJobRepository;
+
+    @GetMapping("/jobs/{id}/applicants")
+    @PreAuthorize("hasRole('COMPANY')")
+    public String applicants(@org.springframework.web.bind.annotation.PathVariable("id") java.util.UUID id, Model model) {
+        try {
+            var companyId = tokenReader.companyId(getToken());
+            var job = jobRepository.findById(id).filter(j -> j.getCompanyId().equals(companyId));
+            if (job.isEmpty()) {
+                return "redirect:/company/jobs/list";
+            }
+            model.addAttribute("job", job.get());
+            model.addAttribute("applications", applyJobRepository.findByJobId(id));
+            return "company/applicants";
+        } catch (HttpClientErrorException e) {
+            return "redirect:/company/login";
+        }
+    }
+
     private String getToken() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication.getDetails().toString();

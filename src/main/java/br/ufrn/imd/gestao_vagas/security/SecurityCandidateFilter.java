@@ -29,17 +29,13 @@ public class SecurityCandidateFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        System.out.println("FILTRO DE CANDIDATO EXECUTADO!");
-        System.out.println("URL: " + request.getRequestURI());
 
         String header = request.getHeader("Authorization");
 
-        System.out.println("HEADER: " + header);
 
         if (request.getRequestURI().startsWith("/candidate")) {
 
             if (header == null || !header.startsWith("Bearer ")) {
-                System.out.println("Token não enviado.");
                 filterChain.doFilter(request, response);
                 return;
             }
@@ -47,7 +43,6 @@ public class SecurityCandidateFilter extends OncePerRequestFilter {
             var token = jwtCandidateProvider.validateToken(header);
 
             if (token == null) {
-                System.out.println("Token inválido!");
 
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 response.setContentType("text/plain");
@@ -57,7 +52,6 @@ public class SecurityCandidateFilter extends OncePerRequestFilter {
 
             String candidateId = token.getSubject();
 
-            System.out.println("CANDIDATO ID: " + candidateId);
 
             request.setAttribute("candidate_id", candidateId);
 
@@ -79,7 +73,6 @@ public class SecurityCandidateFilter extends OncePerRequestFilter {
 
             SecurityContextHolder.getContext().setAuthentication(auth);
 
-            System.out.println("CANDIDATO AUTENTICADO!");
         }
 
         filterChain.doFilter(request, response);

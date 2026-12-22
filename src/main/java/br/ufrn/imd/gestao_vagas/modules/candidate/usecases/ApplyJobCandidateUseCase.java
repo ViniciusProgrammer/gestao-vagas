@@ -32,6 +32,10 @@ public class ApplyJobCandidateUseCase {
            throw new JobNotFoundException();
         });
 
+        if (applyJobRepository.existsByCandidateIdAndJobId(idCandidate, idJob)) {
+            throw new IllegalStateException("Você já se candidatou a esta vaga");
+        }
+
         var applyJob = ApplyJobEntity.builder().candidateId(idCandidate).jobId(idJob).build();
 
         applyJob = applyJobRepository.save(applyJob);

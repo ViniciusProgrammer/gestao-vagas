@@ -86,4 +86,4 @@ As rotas protegidas usam o cabeçalho `Authorization: Bearer <token>`.
 
 ## Autor
 
-[Vinicius](https://github.com/ViniciusProgrammer), estudante da UFRN.
+[Vinicius Davi](https://github.com/ViniciusProgrammer)

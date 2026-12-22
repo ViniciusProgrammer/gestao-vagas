@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Editar perfil</title>
+</head>
+<body class="min-h-screen bg-[#080d18] text-white p-6">
+<main class="max-w-xl mx-auto space-y-5">
+    <a href="/candidate/profile" class="text-emerald-400">Voltar</a>
+    <h1 class="text-3xl font-bold">Editar perfil</h1>
+    <p th:if="${message}" th:text="${message}" class="text-amber-300"></p>
+    <form th:action="@{/candidate/profile/edit}" method="post" class="space-y-4">
+        <label class="block">Nome<input type="text" name="name" th:value="${user.name}" maxlength="255" required class="mt-1 w-full bg-gray-900 border border-gray-700 rounded-lg p-3"></label>
+        <label class="block">E-mail<input type="email" name="email" th:value="${user.email}" maxlength="255" required class="mt-1 w-full bg-gray-900 border border-gray-700 rounded-lg p-3"></label>
+        <label class="block">Sobre você<textarea name="description" th:text="${user.description}" rows="5" maxlength="1000"  class="mt-1 w-full bg-gray-900 border border-gray-700 rounded-lg p-3"></textarea></label>
+        <button class="w-full bg-emerald-600 rounded-lg py-3 font-bold">Salvar alterações</button>
+    </form>
+</main>
+</body>
+</html>

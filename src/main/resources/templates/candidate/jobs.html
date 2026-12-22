@@ -288,7 +288,8 @@
 
 
                 <!-- BOTÃO -->
-                <button type="submit"
+                <p th:if="${appliedIds.contains(job.id)}" class="text-center py-4 text-emerald-400 font-bold">Você já se candidatou</p>
+                <button type="submit" th:unless="${appliedIds.contains(job.id)}"
                         class="apply-button w-full rounded-xl py-4 font-bold text-white">
                     Candidatar-se à vaga →
                 </button>

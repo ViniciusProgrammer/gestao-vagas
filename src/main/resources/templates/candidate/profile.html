@@ -196,7 +196,7 @@
                 <div class="w-28 h-28 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-700 border-4 border-[#111827] flex items-center justify-center shadow-xl shrink-0">
 
                         <span class="text-4xl font-extrabold text-white"
-                              th:text="${#strings.substring(user.name,0,1).toUpperCase()}">
+                              th:text="${user.name != null and !user.name.isEmpty()} ? ${#strings.toUpperCase(user.name.substring(0,1))} : '?'">
                             C
                         </span>
 
@@ -252,6 +252,7 @@
                         Seus dados cadastrados na plataforma.
 
                     </p>
+                    <a href="/candidate/profile/edit" class="inline-block mt-3 text-emerald-400 underline">Editar perfil</a>
 
                 </div>
 

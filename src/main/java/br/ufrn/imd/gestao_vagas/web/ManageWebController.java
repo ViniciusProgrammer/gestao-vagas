@@ -33,6 +33,8 @@ public class ManageWebController {
     private final CompanyTokenReader companyTokens;
     private final CandidateTokenReader candidateTokens;
     private final Validator validator;
+    private final br.ufrn.imd.gestao_vagas.modules.company.repositories.CompanyRepository companies;
+    private final org.springframework.security.crypto.password.PasswordEncoder encoder;
 
     @GetMapping("/company/jobs/{id}/edit")
     @PreAuthorize("hasRole('COMPANY')")
@@ -93,7 +95,9 @@ public class ManageWebController {
     @PostMapping("/candidate/profile/edit")
     @PreAuthorize("hasRole('CANDIDATE')")
     public String updateProfile(@RequestParam("name") String name, @RequestParam("email") String email,
-            @RequestParam("description") String description, Authentication auth, RedirectAttributes redirect) {
+            @RequestParam("description") String description,
+            @RequestParam(name = "curriculum", defaultValue = "") String curriculum,
+            Authentication auth, RedirectAttributes redirect) {
         var user = me(auth);
         String error = null;
         if (name.isBlank() || name.length() > 255 || description.length() > 1000) {
@@ -103,6 +107,9 @@ public class ManageWebController {
         } else if (candidates.existsByEmailAndIdNot(email, user.getId())) {
             error = "Este e-mail já está em uso.";
         }
+        if (!curriculum.isBlank() && (!curriculum.startsWith("https://") || curriculum.length() > 255)) {
+            error = "O link do currículo deve começar com https://";
+        }
         if (error != null) {
             redirect.addFlashAttribute("message", error);
             return "redirect:/candidate/profile/edit";
@@ -110,12 +117,105 @@ public class ManageWebController {
         user.setName(name);
         user.setEmail(email);
         user.setDescription(description);
+        user.setCurriculum(curriculum);
         candidates.save(user);
         return "redirect:/candidate/profile";
     }
 
+    @PostMapping("/company/applications/{id}/status")
+    @PreAuthorize("hasRole('COMPANY')")
+    public String decide(@PathVariable("id") UUID id, @RequestParam("status") String status,
+            Authentication auth, RedirectAttributes redirect) {
+        if (!status.equals("APROVADA") && !status.equals("RECUSADA")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        var application = applications.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        ownJob(application.getJobId(), auth);
+        application.setStatus(status);
+        applications.save(application);
+        redirect.addFlashAttribute("message", "Status atualizado.");
+        return "redirect:/company/jobs/" + application.getJobId() + "/applicants";
+    }
+
+    @GetMapping("/company/profile")
+    @PreAuthorize("hasRole('COMPANY')")
+    public String companyProfile(Model model, Authentication auth) {
+        model.addAttribute("company", myCompany(auth));
+        return "company/profile";
+    }
+
+    @PostMapping("/company/profile")
+    @PreAuthorize("hasRole('COMPANY')")
+    public String updateCompany(@RequestParam("name") String name, @RequestParam("email") String email,
+            @RequestParam("website") String website, @RequestParam("description") String description,
+            Authentication auth, RedirectAttributes redirect) {
+        var company = myCompany(auth);
+        if (name.isBlank() || name.length() > 255 || website.length() > 255 || description.length() > 1000
+                || email.isBlank() || !validator.validateValue(
+                        br.ufrn.imd.gestao_vagas.modules.company.entities.CompanyEntity.class, "email", email).isEmpty()) {
+            redirect.addFlashAttribute("message", "Revise os campos.");
+        } else if (companies.existsByEmailAndIdNot(email, company.getId())) {
+            redirect.addFlashAttribute("message", "Este e-mail já está em uso.");
+        } else {
+            company.setName(name);
+            company.setEmail(email);
+            company.setWebsite(website);
+            company.setDescription(description);
+            companies.save(company);
+            redirect.addFlashAttribute("message", "Perfil atualizado.");
+        }
+        return "redirect:/company/profile";
+    }
+
+    @GetMapping({"/company/password", "/candidate/password"})
+    @PreAuthorize("hasAnyRole('COMPANY', 'CANDIDATE')")
+    public String passwordPage(jakarta.servlet.http.HttpServletRequest request, Model model) {
+        var company = request.getRequestURI().startsWith("/company");
+        model.addAttribute("action", company ? "/company/password" : "/candidate/password");
+        model.addAttribute("back", company ? "/company/jobs/list" : "/candidate/profile");
+        return "password";
+    }
+
+    @PostMapping("/company/password")
+    @PreAuthorize("hasRole('COMPANY')")
+    public String companyPassword(@RequestParam("current") String current, @RequestParam("password") String password,
+            Authentication auth, RedirectAttributes redirect) {
+        var company = myCompany(auth);
+        if (validPassword(current, company.getPassword(), password, redirect)) {
+            company.setPassword(encoder.encode(password));
+            companies.save(company);
+        }
+        return "redirect:/company/password";
+    }
+
+    @PostMapping("/candidate/password")
+    @PreAuthorize("hasRole('CANDIDATE')")
+    public String candidatePassword(@RequestParam("current") String current, @RequestParam("password") String password,
+            Authentication auth, RedirectAttributes redirect) {
+        var user = me(auth);
+        if (validPassword(current, user.getPassword(), password, redirect)) {
+            user.setPassword(encoder.encode(password));
+            candidates.save(user);
+        }
+        return "redirect:/candidate/password";
+    }
+
+    private boolean validPassword(String current, String hash, String password, RedirectAttributes redirect) {
+        var valid = encoder.matches(current, hash) && password.length() >= 10 && password.length() <= 72;
+        redirect.addFlashAttribute("message",
+                valid ? "Senha alterada." : "Senha atual incorreta ou nova senha fora de 10 a 72 caracteres.");
+        return valid;
+    }
+
+    private br.ufrn.imd.gestao_vagas.modules.company.entities.CompanyEntity myCompany(Authentication auth) {
+        return companies.findById(companyTokens.companyId(token(auth)))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
     private String token(Authentication auth) {
-        return auth.getDetails().toString();
+        return org.springframework.security.core.context.SecurityContextHolder
+                .getContext().getAuthentication().getDetails().toString();
     }
 
     private JobEntity ownJob(UUID id, Authentication auth) {

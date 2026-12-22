@@ -8,6 +8,7 @@ import com.auth0.jwt.interfaces.DecodedJWT;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+@lombok.extern.slf4j.Slf4j
 @Service
 public class JWTCandidateProvider {
 
@@ -31,7 +32,7 @@ public class JWTCandidateProvider {
                     .verify(token);
 
         } catch (JWTVerificationException e) {
-            System.out.println("Erro ao validar JWT: " + e.getMessage());
+            log.warn("JWT inválido: {}", e.getMessage());
             return null;
         }
     }

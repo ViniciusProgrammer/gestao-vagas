@@ -56,9 +56,10 @@ public class SecurityConfig {
                 // paginas do candidato: sem sessao valida, volta para o login em vez de 403
                 .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, e) -> {
                     var path = request.getRequestURI();
-                    if (path.startsWith("/candidate/profile") || path.startsWith("/candidate/jobs") || path.startsWith("/candidate/applications")) {
+                    if (path.startsWith("/candidate/profile") || path.startsWith("/candidate/jobs") || path.startsWith("/candidate/applications") || path.equals("/candidate/password")) {
                         response.sendRedirect("/candidate/login");
-                    } else if (path.equals("/company/jobs") || path.startsWith("/company/jobs/")) {
+                    } else if (path.equals("/company/jobs") || path.startsWith("/company/jobs/")
+                            || path.startsWith("/company/applications") || path.equals("/company/profile") || path.equals("/company/password")) {
                         response.sendRedirect("/company/login");
                     } else {
                         response.sendError(HttpServletResponse.SC_FORBIDDEN);

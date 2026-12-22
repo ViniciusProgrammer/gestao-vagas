@@ -46,6 +46,9 @@ public class ApplyJobEntity {
     @Column(name = "job_id")
     private UUID jobId;
 
+    // nulo = em análise
+    private String status;
+
     @CreationTimestamp
     private LocalDateTime localDateTime;
 }

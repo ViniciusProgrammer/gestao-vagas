@@ -4,16 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.tailwindcss.com"></script>
-    <title>Candidatos da vaga</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <title>Candidatos | Gestão de Vagas</title>
 </head>
-<body class="min-h-screen bg-[#080d18] text-white p-6">
-<main class="max-w-3xl mx-auto space-y-4">
-    <a href="/company/jobs/list" class="text-emerald-400">← Voltar</a>
-    <h1 class="text-3xl font-bold" th:text="${job.description}"></h1>
-    <article th:each="a : ${applications}" class="border border-white/10 rounded-xl p-5">
-        <h2 class="font-bold" th:text="${a.candidateEntity.name}"></h2>
+<body class="min-h-screen bg-[#080d18] text-white p-6 font-['Inter']">
+<main class="max-w-2xl mx-auto space-y-5">
+    <a href="/company/jobs/list" class="text-emerald-400">Voltar</a>
+    <h1 class="text-3xl font-extrabold">Candidatos</h1>
+    <p th:if="${message}" th:text="${message}" class="text-amber-300"></p>
+    <p class="text-gray-400" th:text="${job.description}"></p>
+    <article th:each="a : ${applications}" class="bg-gray-900/80 border border-white/10 rounded-2xl p-5 space-y-2">
+        <h2 class="font-semibold" th:text="${a.candidateEntity.name}"></h2>
         <p class="text-emerald-400" th:text="${a.candidateEntity.email}"></p>
         <p class="text-gray-400" th:text="${a.candidateEntity.description}"></p>
+        <a th:if="${a.candidateEntity.curriculum != null and a.candidateEntity.curriculum.startsWith('https://')}"
+           th:href="${a.candidateEntity.curriculum}" target="_blank" rel="noopener noreferrer" class="underline">Ver currículo</a>
+        <p th:text="${a.status != null ? a.status : 'EM ANÁLISE'}"></p>
+        <form th:action="@{/company/applications/{id}/status(id=${a.id})}" method="post" class="flex gap-3">
+            <button name="status" value="APROVADA" class="bg-emerald-600 rounded-lg px-4 py-2 font-semibold">Aprovar</button>
+            <button name="status" value="RECUSADA" class="border border-red-400 text-red-400 rounded-lg px-4 py-2">Recusar</button>
+        </form>
     </article>
     <p th:if="${#lists.isEmpty(applications)}">Ninguém se candidatou ainda.</p>
 </main>

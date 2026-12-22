@@ -15,6 +15,7 @@
         <label class="block">Nome<input type="text" name="name" th:value="${user.name}" maxlength="255" required class="mt-1 w-full bg-gray-900 border border-gray-700 rounded-lg p-3"></label>
         <label class="block">E-mail<input type="email" name="email" th:value="${user.email}" maxlength="255" required class="mt-1 w-full bg-gray-900 border border-gray-700 rounded-lg p-3"></label>
         <label class="block">Sobre você<textarea name="description" th:text="${user.description}" rows="5" maxlength="1000"  class="mt-1 w-full bg-gray-900 border border-gray-700 rounded-lg p-3"></textarea></label>
+        <label class="block">Link do currículo<input type="url" name="curriculum" th:value="${user.curriculum}" maxlength="255" placeholder="https://" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 mt-1"></label>
         <button class="w-full bg-emerald-600 rounded-lg py-3 font-bold">Salvar alterações</button>
     </form>
 </main>

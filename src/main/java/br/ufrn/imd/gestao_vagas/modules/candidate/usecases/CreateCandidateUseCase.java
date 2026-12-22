@@ -18,7 +18,6 @@ public class CreateCandidateUseCase {
 
     public CandidateEntity execute(CandidateEntity candidateEntity) {
 
-        System.out.println("Antes de salvar: " + candidateEntity.getId());
 
         candidateEntity.setId(null);
 
@@ -33,7 +32,6 @@ public class CreateCandidateUseCase {
 
         var savedCandidate = candidateRepository.save(candidateEntity);
 
-        System.out.println("Depois de salvar: " + savedCandidate.getId());
 
         return savedCandidate;
     }

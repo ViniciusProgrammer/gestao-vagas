@@ -61,7 +61,8 @@ public class CandidateWebController {
     }
 
     @PostMapping("/signIn")
-    public String signIn(RedirectAttributes redirectAttributes, HttpSession session, String username, String password) {
+    public String signIn(RedirectAttributes redirectAttributes, HttpSession session,
+            jakarta.servlet.http.HttpServletRequest request, String username, String password) {
 
         try {
             var token = this.candidateService.login(username, password);
@@ -70,6 +71,9 @@ public class CandidateWebController {
 
             UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(null, null, grants);
             auth.setDetails(token.getAccess_token());
+
+            request.getSession();
+            request.changeSessionId();
 
             SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
             securityContext.setAuthentication(auth);

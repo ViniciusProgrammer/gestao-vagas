@@ -1,5 +1,10 @@
 # Gestão de Vagas
 
+Plataforma em Spring Boot que conecta empresas e candidatos.
+
+- Empresa: cadastro, perfil, publicação, edição e exclusão de vagas, aprovação de candidatos.
+- Candidato: cadastro, perfil com link de currículo, busca, candidatura e acompanhamento do status.
+
 Requer Java 21 e Docker.
 
 1. Crie um arquivo `.env` com `DATABASE_PASSWORD=sua_senha`.

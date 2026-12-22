@@ -32,7 +32,10 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-        http.csrf(csrf -> csrf.disable())
+        // A API usa token no header; as paginas usam sessao e precisam de CSRF
+        http.csrf(csrf -> csrf.ignoringRequestMatchers(
+                        "/company/auth", "/candidate/auth", "/candidate/", "/company/",
+                        "/company/job/**", "/candidate/job/**"))
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers(
                             "/candidate/",
@@ -53,10 +56,17 @@ public class SecurityConfig {
                 // paginas do candidato: sem sessao valida, volta para o login em vez de 403
                 .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, e) -> {
                     var path = request.getRequestURI();
-                    if (path.equals("/candidate/profile") || path.startsWith("/candidate/jobs") || path.equals("/candidate/applications")) {
+                    if (path.startsWith("/candidate/profile") || path.startsWith("/candidate/jobs") || path.startsWith("/candidate/applications")) {
                         response.sendRedirect("/candidate/login");
                     } else if (path.equals("/company/jobs") || path.startsWith("/company/jobs/")) {
                         response.sendRedirect("/company/login");
+                    } else {
+                        response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                    }
+                }).accessDeniedHandler((request, response, e) -> {
+                    // formulario aberto depois que a sessao expirou
+                    if (e instanceof org.springframework.security.web.csrf.CsrfException) {
+                        response.sendRedirect("/");
                     } else {
                         response.sendError(HttpServletResponse.SC_FORBIDDEN);
                     }

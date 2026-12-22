@@ -112,7 +112,8 @@ public class CandidateWebController {
     public String jobs(Model model, String filter) {
 
         try {
-            tokenReader.candidateId(getToken());
+            var id = tokenReader.candidateId(getToken());
+            model.addAttribute("appliedIds", applyJobRepository.findByCandidateId(id).stream().map(a -> a.getJobId()).toList());
         } catch (HttpClientErrorException e) {
             return "redirect:/candidate/login";
         }

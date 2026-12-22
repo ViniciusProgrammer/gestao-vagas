@@ -202,6 +202,8 @@
 
 
 
+    <p th:if="${message}" th:text="${message}" class="mb-6 text-emerald-400"></p>
+
     <!-- INDICADORES -->
 
     <section class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-10">
@@ -421,6 +423,11 @@
                         </div>
 
                     <a th:href="@{/company/jobs/{id}/applicants(id=${job.id})}" class="text-emerald-400 text-sm underline">Ver candidatos</a>
+                    <a th:href="@{/company/jobs/{id}/edit(id=${job.id})}" class="ml-3 text-sky-400 text-sm underline">Editar</a>
+                    <form th:action="@{/company/jobs/{id}/delete(id=${job.id})}" method="post" class="inline ml-3"
+                          onsubmit="return confirm('Excluir a vaga e todas as candidaturas dela?')">
+                        <button class="text-red-400 text-sm underline">Excluir</button>
+                    </form>
                     </td>
 
 

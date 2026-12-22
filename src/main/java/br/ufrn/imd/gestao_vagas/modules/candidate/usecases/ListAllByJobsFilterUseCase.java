@@ -14,6 +14,6 @@ public class ListAllByJobsFilterUseCase {
     private JobRepository jobRepository;
 
     public List<JobEntity> execute(String filter) {
-        return this.jobRepository.findByDescriptionContainingIgnoreCase(filter);
+        return this.jobRepository.findByDescriptionContainingIgnoreCaseOrLevelContainingIgnoreCaseOrBenefitsContainingIgnoreCase(filter, filter, filter);
     }
 }

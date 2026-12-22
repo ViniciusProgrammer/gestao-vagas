@@ -25,7 +25,8 @@ public class SecurityConfig {
             "/swagger-ui/**",
             "/v3/api-docs/**",
             "/swagger-resources/**",
-            "/actuator/**"
+            "/actuator/**",
+            "/error"
     };
 
     @Bean
@@ -52,7 +53,7 @@ public class SecurityConfig {
                 // paginas do candidato: sem sessao valida, volta para o login em vez de 403
                 .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, e) -> {
                     var path = request.getRequestURI();
-                    if (path.equals("/candidate/profile") || path.startsWith("/candidate/jobs")) {
+                    if (path.equals("/candidate/profile") || path.startsWith("/candidate/jobs") || path.equals("/candidate/applications")) {
                         response.sendRedirect("/candidate/login");
                     } else if (path.equals("/company/jobs") || path.startsWith("/company/jobs/")) {
                         response.sendRedirect("/company/login");

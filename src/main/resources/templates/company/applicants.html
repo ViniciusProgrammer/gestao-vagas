@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Candidatos da vaga</title>
+</head>
+<body class="min-h-screen bg-[#080d18] text-white p-6">
+<main class="max-w-3xl mx-auto space-y-4">
+    <a href="/company/jobs/list" class="text-emerald-400">← Voltar</a>
+    <h1 class="text-3xl font-bold" th:text="${job.description}"></h1>
+    <article th:each="a : ${applications}" class="border border-white/10 rounded-xl p-5">
+        <h2 class="font-bold" th:text="${a.candidateEntity.name}"></h2>
+        <p class="text-emerald-400" th:text="${a.candidateEntity.email}"></p>
+        <p class="text-gray-400" th:text="${a.candidateEntity.description}"></p>
+    </article>
+    <p th:if="${#lists.isEmpty(applications)}">Ninguém se candidatou ainda.</p>
+</main>
+</body>
+</html>

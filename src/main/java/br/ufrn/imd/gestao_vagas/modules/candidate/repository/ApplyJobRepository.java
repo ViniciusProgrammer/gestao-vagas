@@ -6,5 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.UUID;
 
 public interface ApplyJobRepository extends JpaRepository<ApplyJobEntity, UUID> {
+    boolean existsByCandidateIdAndJobId(java.util.UUID candidateId, java.util.UUID jobId);
+    java.util.List<ApplyJobEntity> findByCandidateId(java.util.UUID candidateId);
+    java.util.List<ApplyJobEntity> findByJobId(java.util.UUID jobId);
 
 }

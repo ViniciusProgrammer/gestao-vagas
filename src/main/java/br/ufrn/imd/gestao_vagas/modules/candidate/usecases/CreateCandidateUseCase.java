@@ -20,6 +20,8 @@ public class CreateCandidateUseCase {
 
         System.out.println("Antes de salvar: " + candidateEntity.getId());
 
+        candidateEntity.setId(null);
+
         this.candidateRepository
                 .findByUsernameOrEmail(candidateEntity.getUsername(), candidateEntity.getEmail())
                 .ifPresent((user) -> {

@@ -22,7 +22,7 @@ import br.ufrn.imd.gestao_vagas.modules.candidate.dto.CreateCandidateDTO;
 import br.ufrn.imd.gestao_vagas.modules.candidate.service.ApplyJobService;
 import br.ufrn.imd.gestao_vagas.modules.candidate.service.CandidateService;
 import br.ufrn.imd.gestao_vagas.modules.candidate.service.CreateCandidateService;
-import br.ufrn.imd.gestao_vagas.modules.candidate.service.FindJobsService;
+import br.ufrn.imd.gestao_vagas.modules.candidate.service.CandidateTokenReader;
 import br.ufrn.imd.gestao_vagas.modules.candidate.service.ProfileCandidateService;
 import jakarta.servlet.http.HttpSession;
 
@@ -41,7 +41,13 @@ public class CandidateWebController {
     private ProfileCandidateService profileCandidateService;
 
     @Autowired
-    private FindJobsService findJobsService;
+    private br.ufrn.imd.gestao_vagas.modules.candidate.usecases.ListAllByJobsFilterUseCase listJobs;
+
+    @Autowired
+    private CandidateTokenReader tokenReader;
+
+    @Autowired
+    private br.ufrn.imd.gestao_vagas.modules.candidate.repository.ApplyJobRepository applyJobRepository;
 
     @Autowired
     private ApplyJobService applyJobService;
@@ -106,25 +112,36 @@ public class CandidateWebController {
     public String jobs(Model model, String filter) {
 
         try {
-            if (filter != null) {
-                var jobs = this.findJobsService.execute(getToken(), filter);
-                model.addAttribute("jobs", jobs);
-            }
+            tokenReader.candidateId(getToken());
         } catch (HttpClientErrorException e) {
             return "redirect:/candidate/login";
         }
+        model.addAttribute("jobs", listJobs.execute(filter == null ? "" : filter));
         return "candidate/jobs";
+    }
+
+    @GetMapping("/applications")
+    @PreAuthorize("hasRole('CANDIDATE')")
+    public String applications(Model model) {
+        try {
+            var id = tokenReader.candidateId(getToken());
+            model.addAttribute("applications", applyJobRepository.findByCandidateId(id));
+            return "candidate/applications";
+        } catch (HttpClientErrorException e) {
+            return "redirect:/candidate/login";
+        }
     }
 
     @PostMapping("/jobs/apply")
     @PreAuthorize("hasRole('CANDIDATE')")
-    public String applyJob(@RequestParam("jobId") UUID jobId) {
+    public String applyJob(@RequestParam("jobId") UUID jobId, RedirectAttributes redirect) {
         try {
             this.applyJobService.execute(getToken(), jobId);
+            redirect.addFlashAttribute("message", "Candidatura enviada!");
         } catch (HttpClientErrorException e) {
             return "redirect:/candidate/login";
         } catch (RuntimeException e) {
-            // vaga inexistente: volta para a lista
+            redirect.addFlashAttribute("message", e.getMessage());
         }
         return "redirect:/candidate/jobs";
     }

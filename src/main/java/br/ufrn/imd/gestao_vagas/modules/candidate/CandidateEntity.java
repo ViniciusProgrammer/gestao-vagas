@@ -31,15 +31,19 @@ public class CandidateEntity {
     @Schema(example = "viniciussouza", requiredMode = Schema.RequiredMode.REQUIRED, description = "Username do candidato")
     private String username;
 
+    @NotBlank(message = "O campo [email] é obrigatório")
     @Email(message = "O campo (Email) deve conter um email válido")
     @Schema(example = "vinicius@gmail.com", requiredMode = Schema.RequiredMode.REQUIRED, description = "Email do candidato")
     private String email;
 
+    @NotBlank(message = "O campo [password] é obrigatório")
     @Length(min = 10, max = 100, message = "A senha deve ter entre (10) e (100) caracteres")
     @Schema(example = "admin1234", minLength = 10, maxLength = 100, requiredMode = Schema.RequiredMode.REQUIRED, description = "Senha do candidato")
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
     private String password;
 
     @Schema(example = "Desenvolvedor java", requiredMode = Schema.RequiredMode.REQUIRED, description = "Breve descrição do candidato")
+    @jakarta.persistence.Column(length = 1000)
     private String description;
     private String curriculum;
 

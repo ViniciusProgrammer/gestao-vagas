@@ -43,6 +43,7 @@ public class JobEntity {
 
     @NotBlank(message = "Este campo é obrigatório")
     @Schema(example = "GYMPass, plano de saúde")
+    @Column(length = 1000)
     private String benefits;
 
     @NotBlank(message = "Este campo é obrigatório")

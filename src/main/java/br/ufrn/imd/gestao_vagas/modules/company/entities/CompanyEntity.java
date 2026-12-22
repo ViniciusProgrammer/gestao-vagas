@@ -36,12 +36,14 @@ public class CompanyEntity {
     @NotBlank(message = "O campo [email] é obrigatório")
     private String email;
 
-    @Length(message = "O campo [password] deve conter entre (10) e (100) caracteres")
+    @Length(min = 10, max = 100, message = "O campo [password] deve conter entre (10) e (100) caracteres")
     @NotBlank(message = "O campo [password] é obrigatório")
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
     private String password;
 
     private String website;
     private String name;
+    @jakarta.persistence.Column(length = 1000)
     private String description;
 
     @CreationTimestamp

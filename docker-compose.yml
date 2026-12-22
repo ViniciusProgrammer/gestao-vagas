@@ -18,7 +18,10 @@ services:
       - monitoring
 
   postgres:
-    image: postgres
+    image: postgres:17
+    environment:
+      POSTGRES_DB: gestao_vagas
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
     container_name: gestao_vagas_postgres
     ports:
       - "5433:5432"

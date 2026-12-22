@@ -19,6 +19,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/company/job")
+@org.springframework.security.access.prepost.PreAuthorize("hasRole('COMPANY')")
 public class JobController {
 
     private final CreateJobsUseCase createJobsUseCase;

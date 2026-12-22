@@ -115,6 +115,8 @@
                     Vagas
                 </a>
 
+                <a href="/candidate/applications" class="text-gray-400 hover:text-white px-3 py-2">Candidaturas</a>
+
                 <a href="/candidate/logout"
                    class="text-gray-400 hover:text-red-400 transition px-3 py-2">
                     Sair
@@ -158,6 +160,8 @@
 
     </section>
 
+
+    <p th:if="${message}" th:text="${message}" class="mb-6 text-emerald-400 font-semibold"></p>
 
     <!-- PESQUISA -->
     <section class="glass rounded-2xl p-5 sm:p-6 mb-12">

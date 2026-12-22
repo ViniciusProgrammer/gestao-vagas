@@ -103,3 +103,5 @@ jacoco/
 *.db
 *.sqlite
 *.sqlite3
+.sonar/
+*.patch

@@ -46,8 +46,10 @@ public class ApplyJobEntity {
     @Column(name = "job_id")
     private UUID jobId;
 
-    // nulo = em análise
-    private String status;
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private StatusVaga status = StatusVaga.EM_ANALISE;
 
     @CreationTimestamp
     private LocalDateTime localDateTime;

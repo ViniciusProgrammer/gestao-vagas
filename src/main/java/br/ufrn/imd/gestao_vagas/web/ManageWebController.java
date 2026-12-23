@@ -14,13 +14,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import br.ufrn.imd.gestao_vagas.modules.candidate.CandidateEntity;
 import br.ufrn.imd.gestao_vagas.modules.candidate.CandidateRepository;
+import br.ufrn.imd.gestao_vagas.modules.candidate.entity.StatusVaga;
 import br.ufrn.imd.gestao_vagas.modules.candidate.repository.ApplyJobRepository;
 import br.ufrn.imd.gestao_vagas.modules.company.entities.JobEntity;
 import br.ufrn.imd.gestao_vagas.modules.company.repositories.JobRepository;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 
-/** Editar e excluir: cada acao confere se o registro pertence a quem esta logado. */
 @Controller
 @RequiredArgsConstructor
 public class ManageWebController {
@@ -42,8 +42,8 @@ public class ManageWebController {
     @PostMapping("/company/jobs/{id}/edit")
     @PreAuthorize("hasRole('COMPANY')")
     public String updateJob(@PathVariable("id") UUID id, @RequestParam("description") String description,
-            @RequestParam("level") String level, @RequestParam("benefits") String benefits,
-            Authentication auth, RedirectAttributes redirect) {
+                            @RequestParam("level") String level, @RequestParam("benefits") String benefits,
+                            Authentication auth, RedirectAttributes redirect) {
         var job = ownJob(id, auth);
         job.setDescription(description);
         job.setLevel(level);
@@ -91,9 +91,9 @@ public class ManageWebController {
     @PostMapping("/candidate/profile/edit")
     @PreAuthorize("hasRole('CANDIDATE')")
     public String updateProfile(@RequestParam("name") String name, @RequestParam("email") String email,
-            @RequestParam("description") String description,
-            @RequestParam(name = "curriculum", defaultValue = "") String curriculum,
-            Authentication auth, RedirectAttributes redirect) {
+                                @RequestParam("description") String description,
+                                @RequestParam(name = "curriculum", defaultValue = "") String curriculum,
+                                Authentication auth, RedirectAttributes redirect) {
         var user = me(auth);
         String error = null;
         if (name.isBlank() || name.length() > 255 || description.length() > 1000) {
@@ -120,9 +120,9 @@ public class ManageWebController {
 
     @PostMapping("/company/applications/{id}/status")
     @PreAuthorize("hasRole('COMPANY')")
-    public String decide(@PathVariable("id") UUID id, @RequestParam("status") String status,
-            Authentication auth, RedirectAttributes redirect) {
-        if (!status.equals("APROVADA") && !status.equals("RECUSADA")) {
+    public String decide(@PathVariable("id") UUID id, @RequestParam("status") StatusVaga status,
+                         Authentication auth, RedirectAttributes redirect) {
+        if (status == StatusVaga.EM_ANALISE) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         var application = applications.findById(id)
@@ -144,12 +144,12 @@ public class ManageWebController {
     @PostMapping("/company/profile")
     @PreAuthorize("hasRole('COMPANY')")
     public String updateCompany(@RequestParam("name") String name, @RequestParam("email") String email,
-            @RequestParam("website") String website, @RequestParam("description") String description,
-            Authentication auth, RedirectAttributes redirect) {
+                                @RequestParam("website") String website, @RequestParam("description") String description,
+                                Authentication auth, RedirectAttributes redirect) {
         var company = myCompany(auth);
         if (name.isBlank() || name.length() > 255 || website.length() > 255 || description.length() > 1000
                 || email.isBlank() || !validator.validateValue(
-                        br.ufrn.imd.gestao_vagas.modules.company.entities.CompanyEntity.class, "email", email).isEmpty()) {
+                br.ufrn.imd.gestao_vagas.modules.company.entities.CompanyEntity.class, "email", email).isEmpty()) {
             redirect.addFlashAttribute("message", "Revise os campos.");
         } else if (companies.existsByEmailAndIdNot(email, company.getId())) {
             redirect.addFlashAttribute("message", "Este e-mail já está em uso.");
@@ -176,7 +176,7 @@ public class ManageWebController {
     @PostMapping("/company/password")
     @PreAuthorize("hasRole('COMPANY')")
     public String companyPassword(@RequestParam("current") String current, @RequestParam("password") String password,
-            Authentication auth, RedirectAttributes redirect) {
+                                  Authentication auth, RedirectAttributes redirect) {
         var company = myCompany(auth);
         if (validPassword(current, company.getPassword(), password, redirect)) {
             company.setPassword(encoder.encode(password));
@@ -188,7 +188,7 @@ public class ManageWebController {
     @PostMapping("/candidate/password")
     @PreAuthorize("hasRole('CANDIDATE')")
     public String candidatePassword(@RequestParam("current") String current, @RequestParam("password") String password,
-            Authentication auth, RedirectAttributes redirect) {
+                                    Authentication auth, RedirectAttributes redirect) {
         var user = me(auth);
         if (validPassword(current, user.getPassword(), password, redirect)) {
             user.setPassword(encoder.encode(password));

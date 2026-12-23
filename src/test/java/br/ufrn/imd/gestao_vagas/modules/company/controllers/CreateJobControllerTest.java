@@ -53,7 +53,7 @@ public class CreateJobControllerTest {
                         .content(TestUtils.objectToJSON(createdJobDTO))
                         .header(
                                 "Authorization",
-                                TestUtils.generateToken(
+                                "Bearer " + TestUtils.generateToken(
                                         company.getId(),
                                         "test-only-secret-not-used-in-production"
                                 )
@@ -76,7 +76,7 @@ public class CreateJobControllerTest {
                         .content(TestUtils.objectToJSON(createJobDTO))
                         .header(
                                 "Authorization",
-                                TestUtils.generateToken(
+                                "Bearer " + TestUtils.generateToken(
                                         UUID.randomUUID(),
                                         "test-only-secret-not-used-in-production"
                                 )

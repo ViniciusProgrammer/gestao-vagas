@@ -301,6 +301,15 @@
     </section>
 
 
+    <!-- PAGINAÇÃO -->
+    <nav th:if="${result.totalPages > 1}" class="flex items-center justify-center gap-6 mt-10">
+        <a th:if="${result.hasPrevious()}" th:href="@{/candidate/jobs(filter=${param.filter}, page=${result.number - 1})}"
+           class="text-emerald-400 font-semibold">← Anterior</a>
+        <span class="text-gray-400 text-sm" th:text="|Página ${result.number + 1} de ${result.totalPages}|"></span>
+        <a th:if="${result.hasNext()}" th:href="@{/candidate/jobs(filter=${param.filter}, page=${result.number + 1})}"
+           class="text-emerald-400 font-semibold">Próxima →</a>
+    </nav>
+
     <!-- ESTADO SEM VAGAS -->
     <section th:if="${#lists.isEmpty(jobs)}"
              class="glass rounded-2xl p-12 text-center mt-6">

@@ -1,5 +1,7 @@
 package br.ufrn.imd.gestao_vagas.web;
 
+import br.ufrn.imd.gestao_vagas.modules.company.usecases.AuthCompanyUseCase;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -12,15 +14,12 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import br.ufrn.imd.gestao_vagas.modules.company.dto.CreateCompanyDTO;
 import br.ufrn.imd.gestao_vagas.modules.company.dto.CreateJobsDTO;
 import br.ufrn.imd.gestao_vagas.modules.company.service.CreateCompanyService;
 import br.ufrn.imd.gestao_vagas.modules.company.service.CreateJobService;
-import br.ufrn.imd.gestao_vagas.modules.company.service.ListAllJobsCompanyService;
-import br.ufrn.imd.gestao_vagas.modules.company.service.LoginCompanyService;
 import jakarta.servlet.http.HttpSession;
 
 /**
@@ -32,16 +31,13 @@ import jakarta.servlet.http.HttpSession;
 public class CompanyWebController {
 
     @Autowired
-    private LoginCompanyService loginCompanyService;
+    private AuthCompanyUseCase authCompanyUseCase;
 
     @Autowired
     private CreateCompanyService createCompanyService;
 
     @Autowired
     private CreateJobService createJobService;
-
-    @Autowired
-    private ListAllJobsCompanyService listAllJobsCompanyService;
 
     @GetMapping("/login")
     public String login() {
@@ -53,12 +49,9 @@ public class CompanyWebController {
             jakarta.servlet.http.HttpServletRequest request, String username, String password) {
 
         try {
-            var token = this.loginCompanyService.execute(username, password);
-            var grants = token.getRoles().stream()
-                    .map(role -> new SimpleGrantedAuthority("ROLE_" + role.toString().toUpperCase())).toList();
-
-            UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(null, null, grants);
-            auth.setDetails(token.getAccess_token());
+            var account = this.authCompanyUseCase.authenticate(username, password);
+            var auth = new UsernamePasswordAuthenticationToken(account.getId().toString(), null,
+                    java.util.List.of(new SimpleGrantedAuthority("ROLE_COMPANY")));
 
             request.getSession();
             request.changeSessionId();
@@ -69,7 +62,7 @@ public class CompanyWebController {
             session.setAttribute("SPRING_SECURITY_CONTEXT", securityContext);
 
             return "redirect:/company/jobs";
-        } catch (HttpClientErrorException e) {
+        } catch (org.springframework.security.core.AuthenticationException e) {
             redirectAttributes.addFlashAttribute("error_message", "Usuário/Senha incorretos");
             return "redirect:/company/login";
         }
@@ -111,13 +104,11 @@ public class CompanyWebController {
 
     @PostMapping("/jobs")
     @PreAuthorize("hasRole('COMPANY')")
-    public String saveJob(CreateJobsDTO jobs, Model model) {
+    public String saveJob(CreateJobsDTO jobs, Model model, Authentication auth) {
 
         try {
-            this.createJobService.execute(jobs, getToken());
+            this.createJobService.execute(jobs, id(auth));
             return "redirect:/company/jobs/list";
-        } catch (HttpClientErrorException e) {
-            return "redirect:/company/login";
         } catch (RuntimeException e) {
             model.addAttribute("error_message", e.getMessage());
         }
@@ -128,19 +119,10 @@ public class CompanyWebController {
 
     @GetMapping("/jobs/list")
     @PreAuthorize("hasRole('COMPANY')")
-    public String list(Model model) {
-
-        try {
-            var result = this.listAllJobsCompanyService.execute(getToken());
-            model.addAttribute("jobs", result);
-            return "company/list";
-        } catch (HttpClientErrorException e) {
-            return "redirect:/company/login";
-        }
+    public String list(Model model, Authentication auth) {
+        model.addAttribute("jobs", jobRepository.findByCompanyId(id(auth)));
+        return "company/list";
     }
-
-    @Autowired
-    private br.ufrn.imd.gestao_vagas.modules.company.service.CompanyTokenReader tokenReader;
 
     @Autowired
     private br.ufrn.imd.gestao_vagas.modules.company.repositories.JobRepository jobRepository;
@@ -150,23 +132,19 @@ public class CompanyWebController {
 
     @GetMapping("/jobs/{id}/applicants")
     @PreAuthorize("hasRole('COMPANY')")
-    public String applicants(@org.springframework.web.bind.annotation.PathVariable("id") java.util.UUID id, Model model) {
-        try {
-            var companyId = tokenReader.companyId(getToken());
-            var job = jobRepository.findById(id).filter(j -> j.getCompanyId().equals(companyId));
-            if (job.isEmpty()) {
-                return "redirect:/company/jobs/list";
-            }
-            model.addAttribute("job", job.get());
-            model.addAttribute("applications", applyJobRepository.findByJobId(id));
-            return "company/applicants";
-        } catch (HttpClientErrorException e) {
-            return "redirect:/company/login";
+    public String applicants(@org.springframework.web.bind.annotation.PathVariable("id") java.util.UUID jobId,
+            Model model, Authentication auth) {
+        var companyId = id(auth);
+        var job = jobRepository.findById(jobId).filter(j -> j.getCompanyId().equals(companyId));
+        if (job.isEmpty()) {
+            return "redirect:/company/jobs/list";
         }
+        model.addAttribute("job", job.get());
+        model.addAttribute("applications", applyJobRepository.findByJobId(jobId));
+        return "company/applicants";
     }
 
-    private String getToken() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication.getDetails().toString();
+    private java.util.UUID id(Authentication auth) {
+        return java.util.UUID.fromString(auth.getName());
     }
 }

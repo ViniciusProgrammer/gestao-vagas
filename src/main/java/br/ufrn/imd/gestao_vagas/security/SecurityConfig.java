@@ -33,9 +33,12 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         // A API usa token no header; as paginas usam sessao e precisam de CSRF
-        http.csrf(csrf -> csrf.ignoringRequestMatchers(
-                        "/company/auth", "/candidate/auth", "/candidate/", "/company/",
-                        "/company/job/**", "/candidate/job/**"))
+        http.csrf(csrf -> csrf
+                        .ignoringRequestMatchers("/company/auth", "/candidate/auth", "/candidate/", "/company/")
+                        .ignoringRequestMatchers(request -> {
+                            var header = request.getHeader("Authorization");
+                            return header != null && header.startsWith("Bearer ");
+                        }))
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers(
                             "/candidate/",

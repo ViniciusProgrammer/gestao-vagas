@@ -1,5 +1,7 @@
 package br.ufrn.imd.gestao_vagas.modules.candidate.usecases;
 
+import br.ufrn.imd.gestao_vagas.security.PasswordPolicy;
+
 import br.ufrn.imd.gestao_vagas.exceptions.UserFoundException;
 import br.ufrn.imd.gestao_vagas.modules.candidate.CandidateEntity;
 import br.ufrn.imd.gestao_vagas.modules.candidate.CandidateRepository;
@@ -20,6 +22,7 @@ public class CreateCandidateUseCase {
 
 
         candidateEntity.setId(null);
+        PasswordPolicy.check(candidateEntity.getPassword());
 
         this.candidateRepository
                 .findByUsernameOrEmail(candidateEntity.getUsername(), candidateEntity.getEmail())

@@ -1,5 +1,7 @@
 package br.ufrn.imd.gestao_vagas.modules.candidate.controllers;
 
+import br.ufrn.imd.gestao_vagas.modules.candidate.dto.CandidateRequestDTO;
+
 import br.ufrn.imd.gestao_vagas.modules.candidate.CandidateEntity;
 import br.ufrn.imd.gestao_vagas.modules.candidate.dto.ProfileCandidateResponseDTO;
 import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.ApplyJobCandidateUseCase;
@@ -61,11 +63,20 @@ public class CandidateController {
             @ApiResponse(responseCode = "400", description = "Usuário já existe")
     })
     public ResponseEntity<Object> create(
-            @Valid @RequestBody CandidateEntity candidateEntity) {
+            @Valid @RequestBody CandidateRequestDTO body) {
 
         try {
+            var candidateEntity = new CandidateEntity();
+            candidateEntity.setUsername(body.username());
+            candidateEntity.setEmail(body.email());
+            candidateEntity.setPassword(body.password());
+            candidateEntity.setName(body.name());
+            candidateEntity.setDescription(body.description());
+            candidateEntity.setCurriculum(body.curriculum());
             var result = this.createCandidateUseCase.execute(candidateEntity);
             return ResponseEntity.ok().body(result);
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            return ResponseEntity.badRequest().body("Usuário ou e-mail já cadastrado");
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
@@ -115,8 +126,10 @@ public class CandidateController {
             })
     })
     @SecurityRequirement(name = "jwt_auth")
-    public List<JobEntity> findJobByFilter(@RequestParam String filter) {
-        return this.listAllByJobsFilterUseCase.execute(filter);
+    public List<JobEntity> findJobByFilter(@RequestParam String filter,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return this.listAllByJobsFilterUseCase.execute(filter, page, size).getContent();
     }
 
     @PostMapping("/job/apply")

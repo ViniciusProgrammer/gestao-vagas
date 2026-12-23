@@ -12,17 +12,13 @@ import jakarta.validation.Validator;
 public class CreateJobService {
 
     @Autowired
-    private CompanyTokenReader tokenReader;
-
-    @Autowired
     private CreateJobsUseCase createJobsUseCase;
 
     @Autowired
     private Validator validator;
 
     /** Lanca IllegalArgumentException com a mensagem a mostrar na tela. */
-    public String execute(CreateJobsDTO jobs, String token) {
-        var companyId = tokenReader.companyId(token);
+    public String execute(CreateJobsDTO jobs, java.util.UUID companyId) {
 
         var job = JobEntity.builder()
                 .description(jobs.getDescription())

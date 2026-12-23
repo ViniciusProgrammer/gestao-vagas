@@ -15,10 +15,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import br.ufrn.imd.gestao_vagas.modules.candidate.CandidateEntity;
 import br.ufrn.imd.gestao_vagas.modules.candidate.CandidateRepository;
 import br.ufrn.imd.gestao_vagas.modules.candidate.repository.ApplyJobRepository;
-import br.ufrn.imd.gestao_vagas.modules.candidate.service.CandidateTokenReader;
 import br.ufrn.imd.gestao_vagas.modules.company.entities.JobEntity;
 import br.ufrn.imd.gestao_vagas.modules.company.repositories.JobRepository;
-import br.ufrn.imd.gestao_vagas.modules.company.service.CompanyTokenReader;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 
@@ -30,8 +28,6 @@ public class ManageWebController {
     private final JobRepository jobs;
     private final ApplyJobRepository applications;
     private final CandidateRepository candidates;
-    private final CompanyTokenReader companyTokens;
-    private final CandidateTokenReader candidateTokens;
     private final Validator validator;
     private final br.ufrn.imd.gestao_vagas.modules.company.repositories.CompanyRepository companies;
     private final org.springframework.security.crypto.password.PasswordEncoder encoder;
@@ -76,7 +72,7 @@ public class ManageWebController {
     @PostMapping("/candidate/applications/{id}/cancel")
     @PreAuthorize("hasRole('CANDIDATE')")
     public String cancel(@PathVariable("id") UUID id, Authentication auth, RedirectAttributes redirect) {
-        var candidateId = candidateTokens.candidateId(token(auth));
+        var candidateId = UUID.fromString(auth.getName());
         var application = applications.findById(id)
                 .filter(a -> a.getCandidateId().equals(candidateId))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -202,30 +198,26 @@ public class ManageWebController {
     }
 
     private boolean validPassword(String current, String hash, String password, RedirectAttributes redirect) {
-        var valid = encoder.matches(current, hash) && password.length() >= 10 && password.length() <= 72;
+        var valid = encoder.matches(current, hash) && password.length() >= 10
+                && br.ufrn.imd.gestao_vagas.security.PasswordPolicy.fits(password);
         redirect.addFlashAttribute("message",
                 valid ? "Senha alterada." : "Senha atual incorreta ou nova senha fora de 10 a 72 caracteres.");
         return valid;
     }
 
     private br.ufrn.imd.gestao_vagas.modules.company.entities.CompanyEntity myCompany(Authentication auth) {
-        return companies.findById(companyTokens.companyId(token(auth)))
+        return companies.findById(UUID.fromString(auth.getName()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
-    private String token(Authentication auth) {
-        return org.springframework.security.core.context.SecurityContextHolder
-                .getContext().getAuthentication().getDetails().toString();
-    }
-
     private JobEntity ownJob(UUID id, Authentication auth) {
-        var companyId = companyTokens.companyId(token(auth));
+        var companyId = UUID.fromString(auth.getName());
         return jobs.findById(id).filter(j -> j.getCompanyId().equals(companyId))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     private CandidateEntity me(Authentication auth) {
-        return candidates.findById(candidateTokens.candidateId(token(auth)))
+        return candidates.findById(UUID.fromString(auth.getName()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 }

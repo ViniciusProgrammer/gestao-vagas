@@ -23,7 +23,6 @@ import br.ufrn.imd.gestao_vagas.modules.company.entities.CompanyEntity;
 import br.ufrn.imd.gestao_vagas.modules.company.entities.JobEntity;
 import br.ufrn.imd.gestao_vagas.modules.company.repositories.CompanyRepository;
 import br.ufrn.imd.gestao_vagas.modules.company.repositories.JobRepository;
-import br.ufrn.imd.gestao_vagas.utils.TestUtils;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -56,9 +55,8 @@ public class OwnershipTest {
     }
 
     private RequestPostProcessor companySession(UUID companyId) {
-        var auth = new UsernamePasswordAuthenticationToken(null, null,
+        var auth = new UsernamePasswordAuthenticationToken(companyId.toString(), null,
                 List.of(new SimpleGrantedAuthority("ROLE_COMPANY")));
-        auth.setDetails(TestUtils.generateToken(companyId, "test-only-secret-not-used-in-production"));
         return authentication(auth);
     }
 

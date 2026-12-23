@@ -34,6 +34,8 @@ public class CreateCandidateService {
             createCandidateUseCase.execute(candidate);
         } catch (br.ufrn.imd.gestao_vagas.exceptions.UserFoundException e) {
             throw new IllegalArgumentException("Usuário ou e-mail já cadastrado");
+        } catch (IllegalArgumentException e) {
+            throw e;
         } catch (RuntimeException e) {
             org.slf4j.LoggerFactory.getLogger(getClass()).error("Falha no cadastro", e);
             throw new IllegalArgumentException("Não foi possível concluir o cadastro. Tente novamente.");

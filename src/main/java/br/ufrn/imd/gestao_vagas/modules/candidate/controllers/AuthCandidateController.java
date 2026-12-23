@@ -1,6 +1,6 @@
 package br.ufrn.imd.gestao_vagas.modules.candidate.controllers;
 
-import br.ufrn.imd.gestao_vagas.modules.candidate.dto.AuthCandicateRequestDTO;
+import br.ufrn.imd.gestao_vagas.modules.candidate.dto.AuthCandidateRequestDTO;
 import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.AuthCandidateUseCase;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -18,9 +18,9 @@ public class AuthCandidateController {
     private AuthCandidateUseCase authCandidateUseCase;
 
     @PostMapping("/auth")
-    public ResponseEntity<Object> auth(@RequestBody AuthCandicateRequestDTO authCandicateRequestDTO) {
+    public ResponseEntity<Object> auth(@RequestBody AuthCandidateRequestDTO authCandidateRequestDTO) {
         try {
-            var token = this.authCandidateUseCase.excute(authCandicateRequestDTO);
+            var token = this.authCandidateUseCase.execute(authCandidateRequestDTO);
 
             return ResponseEntity.ok().body(token);
         } catch (Exception e) {

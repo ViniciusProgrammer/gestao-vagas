@@ -12,6 +12,9 @@ public interface JobRepository extends JpaRepository<JobEntity, UUID> {
 
     List<JobEntity> findByDescriptionContainingIgnoreCaseOrLevelContainingIgnoreCaseOrBenefitsContainingIgnoreCase(
             String description, String level, String benefits);
+    org.springframework.data.domain.Page<JobEntity> findByDescriptionContainingIgnoreCaseOrLevelContainingIgnoreCaseOrBenefitsContainingIgnoreCase(
+            String description, String level, String benefits, org.springframework.data.domain.Pageable pageable);
+
     List<JobEntity> findByCompanyId(UUID companyId);
 
 }

@@ -1,5 +1,9 @@
 package br.ufrn.imd.gestao_vagas.web;
 
+import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.AuthCandidateUseCase;
+import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.ProfileCandidateUseCase;
+import br.ufrn.imd.gestao_vagas.modules.candidate.usecases.ApplyJobCandidateUseCase;
+
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,15 +19,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import br.ufrn.imd.gestao_vagas.modules.candidate.dto.CreateCandidateDTO;
-import br.ufrn.imd.gestao_vagas.modules.candidate.service.ApplyJobService;
-import br.ufrn.imd.gestao_vagas.modules.candidate.service.CandidateService;
 import br.ufrn.imd.gestao_vagas.modules.candidate.service.CreateCandidateService;
-import br.ufrn.imd.gestao_vagas.modules.candidate.service.CandidateTokenReader;
-import br.ufrn.imd.gestao_vagas.modules.candidate.service.ProfileCandidateService;
 import jakarta.servlet.http.HttpSession;
 
 /**
@@ -35,22 +34,19 @@ import jakarta.servlet.http.HttpSession;
 public class CandidateWebController {
 
     @Autowired
-    private CandidateService candidateService;
+    private AuthCandidateUseCase authCandidateUseCase;
 
     @Autowired
-    private ProfileCandidateService profileCandidateService;
+    private ProfileCandidateUseCase profileCandidateUseCase;
 
     @Autowired
     private br.ufrn.imd.gestao_vagas.modules.candidate.usecases.ListAllByJobsFilterUseCase listJobs;
 
     @Autowired
-    private CandidateTokenReader tokenReader;
-
-    @Autowired
     private br.ufrn.imd.gestao_vagas.modules.candidate.repository.ApplyJobRepository applyJobRepository;
 
     @Autowired
-    private ApplyJobService applyJobService;
+    private ApplyJobCandidateUseCase applyJobCandidateUseCase;
 
     @Autowired
     private CreateCandidateService createCandidateService;
@@ -65,12 +61,9 @@ public class CandidateWebController {
             jakarta.servlet.http.HttpServletRequest request, String username, String password) {
 
         try {
-            var token = this.candidateService.login(username, password);
-            var grants = token.getRoles().stream()
-                    .map(role -> new SimpleGrantedAuthority("ROLE_" + role.toString().toUpperCase())).toList();
-
-            UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(null, null, grants);
-            auth.setDetails(token.getAccess_token());
+            var account = this.authCandidateUseCase.authenticate(username, password);
+            var auth = new UsernamePasswordAuthenticationToken(account.getId().toString(), null,
+                    java.util.List.of(new SimpleGrantedAuthority("ROLE_CANDIDATE")));
 
             request.getSession();
             request.changeSessionId();
@@ -79,11 +72,9 @@ public class CandidateWebController {
             securityContext.setAuthentication(auth);
             SecurityContextHolder.setContext(securityContext);
             session.setAttribute("SPRING_SECURITY_CONTEXT", securityContext);
-            session.setAttribute("token", token);
 
             return "redirect:/candidate/profile";
-
-        } catch (HttpClientErrorException e) {
+        } catch (org.springframework.security.core.AuthenticationException e) {
             redirectAttributes.addFlashAttribute("error_message", "Usuário/Senha incorretos");
             return "redirect:/candidate/login";
         }
@@ -98,53 +89,36 @@ public class CandidateWebController {
 
     @GetMapping("/profile")
     @PreAuthorize("hasRole('CANDIDATE')")
-    public String profile(Model model) {
-
-        try {
-            var user = this.profileCandidateService.execute(getToken());
-
-            model.addAttribute("user", user);
-
-            return "candidate/profile";
-        } catch (HttpClientErrorException e) {
-            return "redirect:/candidate/login";
-        }
+    public String profile(Model model, Authentication auth) {
+        model.addAttribute("user", profileCandidateUseCase.execute(id(auth)));
+        return "candidate/profile";
     }
 
     @GetMapping("/jobs")
     @PreAuthorize("hasRole('CANDIDATE')")
-    public String jobs(Model model, String filter) {
-
-        try {
-            var id = tokenReader.candidateId(getToken());
-            model.addAttribute("appliedIds", applyJobRepository.findByCandidateId(id).stream().map(a -> a.getJobId()).toList());
-        } catch (HttpClientErrorException e) {
-            return "redirect:/candidate/login";
-        }
-        model.addAttribute("jobs", listJobs.execute(filter == null ? "" : filter));
+    public String jobs(Model model, String filter,
+            @RequestParam(name = "page", defaultValue = "0") int page, Authentication auth) {
+        model.addAttribute("appliedIds",
+                applyJobRepository.findByCandidateId(id(auth)).stream().map(a -> a.getJobId()).toList());
+        var result = listJobs.execute(filter == null ? "" : filter, page, 10);
+        model.addAttribute("jobs", result.getContent());
+        model.addAttribute("result", result);
         return "candidate/jobs";
     }
 
     @GetMapping("/applications")
     @PreAuthorize("hasRole('CANDIDATE')")
-    public String applications(Model model) {
-        try {
-            var id = tokenReader.candidateId(getToken());
-            model.addAttribute("applications", applyJobRepository.findByCandidateId(id));
-            return "candidate/applications";
-        } catch (HttpClientErrorException e) {
-            return "redirect:/candidate/login";
-        }
+    public String applications(Model model, Authentication auth) {
+        model.addAttribute("applications", applyJobRepository.findByCandidateId(id(auth)));
+        return "candidate/applications";
     }
 
     @PostMapping("/jobs/apply")
     @PreAuthorize("hasRole('CANDIDATE')")
-    public String applyJob(@RequestParam("jobId") UUID jobId, RedirectAttributes redirect) {
+    public String applyJob(@RequestParam("jobId") UUID jobId, Authentication auth, RedirectAttributes redirect) {
         try {
-            this.applyJobService.execute(getToken(), jobId);
+            this.applyJobCandidateUseCase.execute(id(auth), jobId);
             redirect.addFlashAttribute("message", "Candidatura enviada!");
-        } catch (HttpClientErrorException e) {
-            return "redirect:/candidate/login";
         } catch (RuntimeException e) {
             redirect.addFlashAttribute("message", e.getMessage());
         }
@@ -171,8 +145,7 @@ public class CandidateWebController {
         return "candidate/create";
     }
 
-    private String getToken() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication.getDetails().toString();
+    private UUID id(Authentication auth) {
+        return UUID.fromString(auth.getName());
     }
 }

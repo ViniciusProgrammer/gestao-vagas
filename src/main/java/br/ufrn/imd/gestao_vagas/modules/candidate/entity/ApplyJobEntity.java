@@ -22,6 +22,8 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity(name = "apply_jobs")
+@jakarta.persistence.Table(uniqueConstraints = @jakarta.persistence.UniqueConstraint(
+        name = "uk_apply_candidate_job", columnNames = {"candidate_id", "job_id"}))
 @Data
 @Builder
 @AllArgsConstructor

@@ -65,21 +65,15 @@ public class CandidateController {
     public ResponseEntity<Object> create(
             @Valid @RequestBody CandidateRequestDTO body) {
 
-        try {
-            var candidateEntity = new CandidateEntity();
-            candidateEntity.setUsername(body.username());
-            candidateEntity.setEmail(body.email());
-            candidateEntity.setPassword(body.password());
-            candidateEntity.setName(body.name());
-            candidateEntity.setDescription(body.description());
-            candidateEntity.setCurriculum(body.curriculum());
-            var result = this.createCandidateUseCase.execute(candidateEntity);
-            return ResponseEntity.ok().body(result);
-        } catch (org.springframework.dao.DataIntegrityViolationException e) {
-            return ResponseEntity.badRequest().body("Usuário ou e-mail já cadastrado");
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        var candidateEntity = new CandidateEntity();
+        candidateEntity.setUsername(body.username());
+        candidateEntity.setEmail(body.email());
+        candidateEntity.setPassword(body.password());
+        candidateEntity.setName(body.name());
+        candidateEntity.setDescription(body.description());
+        candidateEntity.setCurriculum(body.curriculum());
+        var result = this.createCandidateUseCase.execute(candidateEntity);
+        return ResponseEntity.ok().body(result);
     }
 
     @GetMapping("/")
@@ -98,21 +92,17 @@ public class CandidateController {
 
         var idCandidate = request.getAttribute("candidate_id");
 
-        try {
-            if (idCandidate == null) {
-                return ResponseEntity.status(401)
-                        .body("Candidato não autenticado");
-            }
-
-            var profile = this.profileCandidateUseCase.execute(
-                    UUID.fromString(idCandidate.toString())
-            );
-
-            return ResponseEntity.ok().body(profile);
-
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+        if (idCandidate == null) {
+            return ResponseEntity.status(401)
+                    .body("Candidato não autenticado");
         }
+
+        var profile = this.profileCandidateUseCase.execute(
+        UUID.fromString(idCandidate.toString())
+        );
+
+        return ResponseEntity.ok().body(profile);
+
     }
 
     @GetMapping("/job")
@@ -139,12 +129,8 @@ public class CandidateController {
     public ResponseEntity<Object> applyJob(HttpServletRequest request, @RequestBody UUID idJob) {
         var idCandidate = request.getAttribute("candidate_id");
 
-       try {
-           var result = this.applyJobCandidateUseCase.execute(UUID.fromString(idCandidate.toString()), idJob);
+        var result = this.applyJobCandidateUseCase.execute(UUID.fromString(idCandidate.toString()), idJob);
 
-           return ResponseEntity.ok().body(result);
-       } catch(Exception e) {
-           return ResponseEntity.badRequest().body(e.getMessage());
-       }
+        return ResponseEntity.ok().body(result);
     }
 }

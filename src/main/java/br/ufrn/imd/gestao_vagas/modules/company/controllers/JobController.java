@@ -44,19 +44,15 @@ public class JobController {
 
         var companyId = UUID.fromString(authentication.getName());
 
-        try {
-            var jobEntity = JobEntity.builder()
+        var jobEntity = JobEntity.builder()
                     .description(createJobDTO.getDescription())
                     .benefits(createJobDTO.getBenefits())
                     .level(createJobDTO.getLevel())
                     .companyId(companyId)
                     .build();
 
-            var result = this.createJobsUseCase.execute(jobEntity);
+        var result = this.createJobsUseCase.execute(jobEntity);
 
-            return ResponseEntity.ok().body(result);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok().body(result);
     }
 }

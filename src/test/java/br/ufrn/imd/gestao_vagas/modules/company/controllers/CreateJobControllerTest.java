@@ -81,6 +81,6 @@ public class CreateJobControllerTest {
                                         "test-only-secret-not-used-in-production"
                                 )
                         ))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isNotFound());
     }
 }

@@ -15,7 +15,7 @@
     <article th:each="a : ${applications}" class="bg-gray-900/80 border border-white/10 rounded-2xl p-5 space-y-2">
         <h2 class="font-semibold" th:text="${a.jobEntity.description}"></h2>
         <p class="text-gray-400" th:text="${a.jobEntity.level}"></p>
-        <p class="text-emerald-400" th:text="${a.status != null ? a.status : 'EM ANÁLISE'}"></p>
+        <p class="text-emerald-400" th:text="${a.status != null ? a.status.status : 'EM ANÁLISE'}"></p>
         <form th:action="@{/candidate/applications/{id}/cancel(id=${a.id})}" method="post"
               onsubmit="return confirm('Cancelar esta candidatura?')">
             <button class="text-red-400 underline">Cancelar candidatura</button>

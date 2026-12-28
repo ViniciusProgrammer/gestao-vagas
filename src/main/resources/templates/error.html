@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Erro</title>
+</head>
+<body style="font-family:sans-serif;background:#111827;color:#f3f4f6;text-align:center;padding:4rem 1rem">
+    <h1 th:text="${status}">Erro</h1>
+    <p th:text="${status == 404 ? 'Página ou registro não encontrado.' : status == 403 ? 'Você não tem acesso a esta página.' : 'Algo deu errado. Tente novamente.'}"></p>
+    <a href="/" style="color:#34d399">Voltar ao início</a>
+</body>
+</html>

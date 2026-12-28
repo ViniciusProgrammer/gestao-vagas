@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import java.util.ArrayList;
 import java.util.List;
 
+@org.springframework.core.annotation.Order(1)
 @ControllerAdvice
 public class ExceptionHandlerController {
     private MessageSource messageSource;

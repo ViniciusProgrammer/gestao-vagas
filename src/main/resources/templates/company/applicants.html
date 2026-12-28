@@ -19,7 +19,7 @@
         <p class="text-gray-400" th:text="${a.candidateEntity.description}"></p>
         <a th:if="${a.candidateEntity.curriculum != null and a.candidateEntity.curriculum.startsWith('https://')}"
            th:href="${a.candidateEntity.curriculum}" target="_blank" rel="noopener noreferrer" class="underline">Ver currículo</a>
-        <p th:text="${a.status != null ? a.status : 'EM ANÁLISE'}"></p>
+        <p th:text="${a.status != null ? a.status.status : 'EM ANÁLISE'}"></p>
         <form th:action="@{/company/applications/{id}/status(id=${a.id})}" method="post" class="flex gap-3">
             <button name="status" value="APROVADA" class="bg-emerald-600 rounded-lg px-4 py-2 font-semibold">Aprovar</button>
             <button name="status" value="RECUSADA" class="border border-red-400 text-red-400 rounded-lg px-4 py-2">Recusar</button>

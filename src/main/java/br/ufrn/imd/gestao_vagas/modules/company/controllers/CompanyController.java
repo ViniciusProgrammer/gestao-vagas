@@ -21,20 +21,14 @@ public class CompanyController {
 
     @PostMapping("/")
     public ResponseEntity<Object> create(@Valid @RequestBody CompanyRequestDTO body) {
-        try {
-            var companyEntity = new CompanyEntity();
-            companyEntity.setUsername(body.username());
-            companyEntity.setEmail(body.email());
-            companyEntity.setPassword(body.password());
-            companyEntity.setName(body.name());
-            companyEntity.setDescription(body.description());
-            companyEntity.setWebsite(body.website());
-            var result = this.createCompanyUseCase.execute(companyEntity);
-            return ResponseEntity.ok().body(result);
-        } catch (org.springframework.dao.DataIntegrityViolationException e) {
-            return ResponseEntity.badRequest().body("Usuário ou e-mail já cadastrado");
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        var companyEntity = new CompanyEntity();
+        companyEntity.setUsername(body.username());
+        companyEntity.setEmail(body.email());
+        companyEntity.setPassword(body.password());
+        companyEntity.setName(body.name());
+        companyEntity.setDescription(body.description());
+        companyEntity.setWebsite(body.website());
+        var result = this.createCompanyUseCase.execute(companyEntity);
+        return ResponseEntity.ok().body(result);
     }
 }

@@ -119,8 +119,12 @@ public class CandidateWebController {
         try {
             this.applyJobCandidateUseCase.execute(id(auth), jobId);
             redirect.addFlashAttribute("message", "Candidatura enviada!");
-        } catch (RuntimeException e) {
+        } catch (IllegalStateException e) {
             redirect.addFlashAttribute("message", e.getMessage());
+        } catch (br.ufrn.imd.gestao_vagas.exceptions.JobNotFoundException e) {
+            redirect.addFlashAttribute("message", "Vaga não encontrada.");
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            redirect.addFlashAttribute("message", "Você já se candidatou a esta vaga");
         }
         return "redirect:/candidate/jobs";
     }
